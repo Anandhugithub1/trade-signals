@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.monthly_summary (
     pnl          numeric,
     pnl_unit     text,                        -- 'pct' | 'usd'
 
+    total_r      numeric DEFAULT 0,           -- sum of per-trade R multiples (app $ estimates)
     best         numeric,                     -- best single trade
     worst        numeric,                     -- worst single trade
 
@@ -51,3 +52,5 @@ SELECT column_name, data_type
 FROM information_schema.columns
 WHERE table_schema = 'public' AND table_name = 'monthly_summary'
 ORDER BY ordinal_position;
+
+-- Existing tables: ALTER TABLE public.monthly_summary ADD COLUMN IF NOT EXISTS total_r numeric DEFAULT 0;

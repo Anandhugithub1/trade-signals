@@ -16,11 +16,14 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  late Future<({
-    List<TradeSignal> signals,
-    List<NewListingShort> shorts,
-    List<MonthlySummaryRow> summaries,
-  })> _future;
+  late Future<
+    ({
+      List<TradeSignal> signals,
+      List<NewListingShort> shorts,
+      List<MonthlySummaryRow> summaries,
+    })
+  >
+  _future;
 
   double _capital = 50.0;
   int _selectedMarketIndex = 0; // 0: Algo Futures, 1: New Listing Shorts
@@ -35,11 +38,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     _future = _fetchAnalyticsData();
   }
 
-  Future<({
-    List<TradeSignal> signals,
-    List<NewListingShort> shorts,
-    List<MonthlySummaryRow> summaries,
-  })> _fetchAnalyticsData() async {
+  Future<
+    ({
+      List<TradeSignal> signals,
+      List<NewListingShort> shorts,
+      List<MonthlySummaryRow> summaries,
+    })
+  >
+  _fetchAnalyticsData() async {
     final (signals, shorts, summaries) = await (
       SupabaseService.fetchSignals(),
       SupabaseService.fetchNewListingShorts(),
@@ -61,7 +67,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               return _buildLoading(c);
             }
             if (snap.hasError) {
-              return ErrorView(error: snap.error!, onRetry: () => setState(_load));
+              return ErrorView(
+                error: snap.error!,
+                onRetry: () => setState(_load),
+              );
             }
 
             final data = snap.data!;
@@ -249,9 +258,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       decoration: BoxDecoration(
                         color: isSel ? c.accent : c.surface,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isSel ? c.accent : c.border,
-                        ),
+                        border: Border.all(color: isSel ? c.accent : c.border),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -293,9 +300,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('\$10 min', style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w500)),
-                Text('Drag to adjust custom capital', style: TextStyle(color: c.t3, fontSize: 10)),
-                Text('\$1,000 max', style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w500)),
+                Text(
+                  '\$10 min',
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  'Drag to adjust custom capital',
+                  style: TextStyle(color: c.t3, fontSize: 10),
+                ),
+                Text(
+                  '\$1,000 max',
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -359,11 +383,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 15,
-              color: selected ? Colors.white : color.t2,
-            ),
+            Icon(icon, size: 15, color: selected ? Colors.white : color.t2),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -425,15 +445,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'PROJECTED RETURN (1 YEAR)',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+              Flexible(
+                child: Text(
+                  'PROJECTED RETURN (1 YEAR)',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -460,7 +484,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Text(
                 dollarStr,
                 style: TextStyle(
-                  color: isPos ? const Color(0xFF86EFAC) : const Color(0xFFFCA5A5),
+                  color: isPos
+                      ? const Color(0xFF86EFAC)
+                      : const Color(0xFFFCA5A5),
                   fontSize: 44,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -1.5,
@@ -545,7 +571,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
               _heroStatDivider(),
               _heroStat(
-                value: stats.profitFactor == double.infinity ? '∞' : stats.profitFactor.toStringAsFixed(2),
+                value: stats.profitFactor == double.infinity
+                    ? '∞'
+                    : stats.profitFactor.toStringAsFixed(2),
                 label: 'Profit Factor',
                 color: Colors.white,
               ),
@@ -656,7 +684,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final dollarPerR = _capital * 0.05;
     final estDollar = totalR * dollarPerR;
     final isPos = estDollar >= 0;
-    final dollarStr = '${isPos ? '+' : '-'}\$${estDollar.abs().toStringAsFixed(1)}';
+    final dollarStr =
+        '${isPos ? '+' : '-'}\$${estDollar.abs().toStringAsFixed(1)}';
     final rStr = '${isPos ? '+' : ''}${totalR.toStringAsFixed(1)}R';
 
     return Container(
@@ -743,11 +772,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           // 4 Aligned Columns
           Row(
             children: [
-              _statColumn(label: 'TRADES', value: '${stats.total}', color: c.t1, c: c),
-              _statColumn(label: 'W / L', value: '${stats.wins}W / ${stats.losses}L', color: c.t1, c: c),
+              _statColumn(
+                label: 'TRADES',
+                value: '${stats.total}',
+                color: c.t1,
+                c: c,
+              ),
+              _statColumn(
+                label: 'W / L',
+                value: '${stats.wins}W / ${stats.losses}L',
+                color: c.t1,
+                c: c,
+              ),
               _statColumn(
                 label: 'WIN RATE',
-                value: stats.closed == 0 ? '—' : '${(stats.winRate * 100).toStringAsFixed(0)}%',
+                value: stats.closed == 0
+                    ? '—'
+                    : '${(stats.winRate * 100).toStringAsFixed(0)}%',
                 color: accentColor,
                 c: c,
               ),
@@ -755,7 +796,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 label: 'PF',
                 value: stats.closed == 0
                     ? '—'
-                    : (stats.profitFactor == double.infinity ? '∞' : stats.profitFactor.toStringAsFixed(2)),
+                    : (stats.profitFactor == double.infinity
+                          ? '∞'
+                          : stats.profitFactor.toStringAsFixed(2)),
                 color: c.t1,
                 c: c,
                 alignRight: true,
@@ -776,7 +819,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }) {
     return Expanded(
       child: Column(
-        crossAxisAlignment: alignRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: alignRight
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           Text(
             label,
@@ -807,7 +852,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     List<MonthlySummaryRow> summaries,
     List<TradeSignal> signals,
   ) {
-    final cryptoSummaries = summaries.where((m) => m.market == 'crypto').toList();
+    final cryptoSummaries = summaries
+        .where((m) => m.market == 'crypto')
+        .toList();
     if (cryptoSummaries.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -851,19 +898,49 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Expanded(
                 flex: 4,
-                child: Text('MONTH', style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'MONTH',
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               Expanded(
                 flex: 3,
-                child: Text('RECORD', style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'RECORD',
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               Expanded(
                 flex: 3,
-                child: Text('WIN RATE', textAlign: TextAlign.center, style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'WIN RATE',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               Expanded(
                 flex: 4,
-                child: Text('EST. P&L', textAlign: TextAlign.end, style: TextStyle(color: c.t3, fontSize: 10, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'EST. P&L',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color: c.t3,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -873,11 +950,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
           // Table Rows
           ...cryptoSummaries.map((m) {
-            final pnlPct = m.pnl;
-            final estMonthUsd = _capital * (pnlPct / 100);
+            // R basis (same as hero/engine cards); rows written before total_r existed fall back to summed price-move %.
+            final estMonthUsd = m.totalR != 0
+                ? m.totalR * _capital * 0.05
+                : _capital * (m.pnl / 100);
             final isPos = estMonthUsd >= 0;
             final monthStr = _formatMonth(m.month);
-            final dollarStr = '${isPos ? '+' : '-'}\$${estMonthUsd.abs().toStringAsFixed(1)}';
+            final dollarStr =
+                '${isPos ? '+' : '-'}\$${estMonthUsd.abs().toStringAsFixed(1)}';
 
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -887,7 +967,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     flex: 4,
                     child: Text(
                       monthStr,
-                      style: TextStyle(color: c.t1, fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: c.t1,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -900,7 +984,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   Expanded(
                     flex: 3,
                     child: Text(
-                      m.winRate != null ? '${m.winRate!.toStringAsFixed(0)}%' : '—',
+                      m.winRate != null
+                          ? '${m.winRate!.toStringAsFixed(0)}%'
+                          : '—',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: (m.winRate ?? 0) >= 50 ? c.long : c.short,
@@ -932,7 +1018,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   // --- NEW LISTING SHORTS HERO CARD ---
   Widget _buildShortsHeroCard(AppColors c, List<NewListingShort> shorts) {
-    final closed = shorts.where((s) => s.result != ShortResult.pending).toList();
+    final closed = shorts
+        .where((s) => s.result != ShortResult.pending)
+        .toList();
     final wins = closed.where((s) => s.result == ShortResult.win).length;
     final losses = closed.where((s) => s.result == ShortResult.loss).length;
     final winRate = closed.isNotEmpty ? (wins / closed.length) : 0.0;
@@ -946,7 +1034,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     final estimatedDollarProfit = _capital * (totalPnlPct / 100);
     final isPos = estimatedDollarProfit >= 0;
-    final dollarStr = '${isPos ? '+' : '-'}\$${estimatedDollarProfit.abs().toStringAsFixed(1)}';
+    final dollarStr =
+        '${isPos ? '+' : '-'}\$${estimatedDollarProfit.abs().toStringAsFixed(1)}';
     final avgDrop = closed.isNotEmpty ? (totalPnlPct / closed.length) : 0.0;
 
     return Container(
@@ -974,15 +1063,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'NEW LISTING SHORTS (PROJECTED)',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+              Flexible(
+                child: Text(
+                  'NEW LISTING SHORTS (PROJECTED)',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1009,7 +1102,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Text(
                 dollarStr,
                 style: TextStyle(
-                  color: isPos ? const Color(0xFF86EFAC) : const Color(0xFFFCA5A5),
+                  color: isPos
+                      ? const Color(0xFF86EFAC)
+                      : const Color(0xFFFCA5A5),
                   fontSize: 44,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -1.5,
@@ -1094,7 +1189,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
               _heroStatDivider(),
               _heroStat(
-                value: '${avgDrop >= 0 ? '+' : ''}${avgDrop.toStringAsFixed(1)}%',
+                value:
+                    '${avgDrop >= 0 ? '+' : ''}${avgDrop.toStringAsFixed(1)}%',
                 label: 'Avg Drop',
                 color: Colors.white,
               ),
@@ -1111,7 +1207,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text('No listing shorts recorded yet.', style: TextStyle(color: c.t3)),
+          child: Text(
+            'No listing shorts recorded yet.',
+            style: TextStyle(color: c.t3),
+          ),
         ),
       );
     }
@@ -1164,15 +1263,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: (isPending ? c.gold : isWin ? c.long : c.short).withValues(alpha: 0.12),
+                              color:
+                                  (isPending
+                                          ? c.gold
+                                          : isWin
+                                          ? c.long
+                                          : c.short)
+                                      .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              isPending ? 'ACTIVE' : isWin ? 'WON' : 'LOSS',
+                              isPending
+                                  ? 'ACTIVE'
+                                  : isWin
+                                  ? 'WON'
+                                  : 'LOSS',
                               style: TextStyle(
-                                color: isPending ? c.gold : isWin ? c.long : c.short,
+                                color: isPending
+                                    ? c.gold
+                                    : isWin
+                                    ? c.long
+                                    : c.short,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1223,7 +1339,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     if (m.length < 7) return m;
     final parts = m.split('-');
     if (parts.length >= 2) {
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
       final monthIdx = int.tryParse(parts[1]) ?? 0;
       if (monthIdx >= 1 && monthIdx <= 12) {
         return '${months[monthIdx - 1]} ${parts[0]}';
