@@ -80,7 +80,7 @@ class TradeSignal {
 
   /// Unambiguous name for the detail screen.
   String get strategyFullName {
-    if (isAlgo1) return 'ALGO 1 (DONCHIAN 1:3)';
+    if (isAlgo1) return 'ALGO 1 (DONCHIAN 1:3 LONG)';
     if (isAlgo2) return 'ALGO 2 (SIDEWAYS RANGE 1:2)';
     if (isAlgo3) return 'ALGO 3 (MACRO SHORT 1:2)';
     if (isMeanReversion) return 'MEAN REVERSION (1:1)';
@@ -89,7 +89,7 @@ class TradeSignal {
 
   /// One-line explanation of what the engine looks for.
   String get strategyNote {
-    if (isAlgo1) return '55-bar channel breakout on 4h bars, 1:3 R:R target (10d max hold)';
+    if (isAlgo1) return '55-bar Long breakout on 4h bars, 1:3 R:R target (10d max hold, 24h momentum stall cut)';
     if (isAlgo2) return '4h Sideways Regime Range, ADX < 24 + Bollinger Reversion, 1:2 R:R (+8% / -4%, 6d max hold)';
     if (isAlgo3) return '4h Bearish Macro Breakdown Short, Price < EMA200 & EMA50, 1:2 R:R (+10% / -5%, +0.25% limit, 5d max hold)';
     if (isMeanReversion) {

@@ -222,6 +222,16 @@ def evaluate_signal(signal: dict, candles: list, signal_ms: int) -> tuple:
 
         # Phase 2 — SL / TP (runs in same candle entry was confirmed)
         if diag["entry_confirmed"]:
+            # 24-Hour Momentum Stall Cut (Algo 1 Donchian Breakout):
+            # A genuine breakout accelerates within 24h. If open >= 24h and still negative (< -1.0% coin move / -2% leveraged),
+            # cut early at market close to prevent bleeding to the full -4.5% SL.
+            if signal.get("strategy") == "donchian" and (open_ms - signal_ms >= 24 * HOUR_MS) and (close < entry * 0.99):
+                diag["result_candle"]   = ms_to_utc(open_ms)
+                diag["result_candle_h"] = high
+                diag["result_candle_l"] = low
+                diag["stall_cut"]       = True
+                return "loss", close, diag
+
             if direction == "long":
                 if low <= sl:
                     diag["result_candle"]   = ms_to_utc(open_ms)

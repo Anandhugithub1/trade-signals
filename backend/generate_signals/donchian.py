@@ -32,10 +32,11 @@ HONEST LIMITS
   • One 20-month window on ten pairs is evidence, not proof.
 
 STRATEGY
-  Entry   price closes beyond the 55-bar high (long) / low (short), and is
-          on the correct side of EMA200 — no counter-trend breakouts.
+  Entry   price closes beyond the 55-bar high (LONG ONLY), and is
+          above EMA200 — no counter-trend breakouts and no short Donchian breakouts.
   Stop    2 x ATR(14), capped at MAX_SL_PCT of price.
   Target  3 x the stop distance (3R).
+  Stall   24-Hour Momentum Stall Cut: if >= 24h and underwater, cut early.
   Hold    up to MAX_HOLD_BARS 4h bars, then close at market.
 
 This module only PRODUCES signals; generate_signals.handler owns fetching,
@@ -55,6 +56,7 @@ ATR_SL_MULT       = 2.0
 MAX_SL_PCT        = 0.023  # hard cap on risk per trade
 TP_R_MULT         = 3.0    # 3R target -> 25% breakeven win rate
 MAX_HOLD_BARS     = 60     # 60 x 4h = 10 days
+STALL_CUT_HOURS   = 24     # 24-hour momentum stall cut (6 x 4h bars)
 EMA_TREND         = 200    # regime filter
 
 STRATEGY_TAG = "donchian"  # written to the `strategy` column
@@ -111,10 +113,8 @@ def analyze_donchian(pair: str, candles: list,
     if last_close >= prior_high and last_close > ema200:
         direction = "long"
         level = prior_high
-    elif last_close <= prior_low and last_close < ema200:
-        direction = "short"
-        level = prior_low
     else:
+        # Algo 1 is strictly LONG ONLY. Short breakouts are disabled to prevent chop bleed (handled by Algo 3)
         return None
 
     entry = float(live_price) if live_price else last_close
@@ -123,10 +123,7 @@ def analyze_donchian(pair: str, candles: list,
         return None
     tp_dist = TP_R_MULT * sl_dist
 
-    if direction == "long":
-        sl, tp = entry - sl_dist, entry + tp_dist
-    else:
-        sl, tp = entry + sl_dist, entry - tp_dist
+    sl, tp = entry - sl_dist, entry + tp_dist
 
     now = datetime.now(timezone.utc)
     # MAX_HOLD_BARS 4h bars, expressed as a wall-clock expiry.
@@ -151,10 +148,8 @@ def analyze_donchian(pair: str, candles: list,
         "close_price": None,
         "entry_confirmed": False,
         "strategy": STRATEGY_TAG,
-        "note": (f"{DONCHIAN_LOOKBACK}-bar channel breakout "
-                 f"{'above' if direction == 'long' else 'below'} "
-                 f"{level:,.4f} ({strength_atr:.2f} ATR beyond), "
-                 f"price {'>' if direction == 'long' else '<'} EMA200. "
-                 f"Target {TP_R_MULT:.0f}R."),
+        "note": (f"{DONCHIAN_LOOKBACK}-bar Long channel breakout "
+                 f"above {level:,.4f} ({strength_atr:.2f} ATR beyond), "
+                 f"price > EMA200. Target {TP_R_MULT:.0f}R (24h stall cut active)."),
         "_rank": strength_atr,     # stripped before insert
     }
