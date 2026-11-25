@@ -6,7 +6,7 @@ import { friendlyError } from '@/components/Toast'
 
 type DirFilter = 'all' | 'long' | 'short'
 type ResFilter = 'all' | 'pending' | 'win' | 'loss' | 'expired'
-type EngineFilter = 'all' | 'donchian' | 'algo2' | 'algo3'
+type EngineFilter = 'all' | 'donchian' | 'algo2' | 'algo3' | 'algo4'
 
 export default function SignalsPage() {
   const [signals, setSignals] = useState<TradeSignal[]>([])
@@ -131,6 +131,7 @@ export default function SignalsPage() {
             { id: 'donchian', label: 'Algo 1 (1:3)' },
             { id: 'algo2', label: 'Algo 2 (1:2)' },
             { id: 'algo3', label: 'Algo 3 (1:2)' },
+            { id: 'algo4', label: 'Algo 4 (1:2.1)' },
           ] as const).map((e) => (
             <button
               key={e.id}
@@ -202,10 +203,12 @@ export default function SignalsPage() {
                             ? 'bg-[#3b82f6]/10 text-[#3b82f6] border-[#3b82f6]/30'
                             : s.strategy === 'algo3'
                             ? 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/30'
+                            : s.strategy === 'algo4'
+                            ? 'bg-[#a855f7]/10 text-[#a855f7] border-[#a855f7]/30'
                             : 'bg-[#64748b]/10 text-[#94a3b8] border-[#64748b]/30'
                         }`}
                       >
-                        {s.strategy === 'donchian' ? 'Algo 1 (1:3)' : s.strategy === 'algo2' ? 'Algo 2 (1:2)' : s.strategy === 'algo3' ? 'Algo 3 (1:2)' : (s.strategy || 'Algo 1')}
+                        {s.strategy === 'donchian' ? 'Algo 1 (1:3)' : s.strategy === 'algo2' ? 'Algo 2 (1:2)' : s.strategy === 'algo3' ? 'Algo 3 (1:2)' : s.strategy === 'algo4' ? 'Algo 4 (1:2.1)' : (s.strategy || 'Algo 1')}
                       </span>
                     </td>
                     <td className="px-4 py-3.5">

@@ -628,8 +628,9 @@ class _EngineComparisonCard extends StatelessWidget {
     final algo1 = SignalStats.forStrategy(signals, 'donchian');
     final algo2 = SignalStats.forStrategy(signals, 'algo2');
     final algo3 = SignalStats.forStrategy(signals, 'algo3');
+    final algo4 = SignalStats.forStrategy(signals, 'algo4');
 
-    if (algo1.total == 0 && algo2.total == 0 && algo3.total == 0) {
+    if (algo1.total == 0 && algo2.total == 0 && algo3.total == 0 && algo4.total == 0) {
       return const SizedBox.shrink();
     }
 
@@ -667,7 +668,7 @@ class _EngineComparisonCard extends StatelessWidget {
                 width: 1,
                 height: 74,
                 color: c.border,
-                margin: const EdgeInsets.symmetric(horizontal: 5),
+                margin: const EdgeInsets.symmetric(horizontal: 8),
               ),
               Expanded(
                 child: _EngineStatBlock(
@@ -676,17 +677,30 @@ class _EngineComparisonCard extends StatelessWidget {
                   stats: algo2,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 74,
-                color: c.border,
-                margin: const EdgeInsets.symmetric(horizontal: 5),
-              ),
+            ],
+          ),
+          Divider(height: 22, color: c.border),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Expanded(
                 child: _EngineStatBlock(
                   label: 'Algo 3 (1:2)',
                   color: c.gold,
                   stats: algo3,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 74,
+                color: c.border,
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              Expanded(
+                child: _EngineStatBlock(
+                  label: 'Algo 4 (1:2.1)',
+                  color: const Color(0xFFA855F7),
+                  stats: algo4,
                 ),
               ),
             ],

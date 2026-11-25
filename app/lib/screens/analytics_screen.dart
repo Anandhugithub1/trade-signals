@@ -626,11 +626,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  // --- ALGORITHM BREAKDOWN (3 CARDS) ---
+  // --- ALGORITHM BREAKDOWN (4 CARDS) ---
   Widget _buildEngineBreakdown(AppColors c, List<TradeSignal> signals) {
     final a1Signals = signals.where((s) => s.strategy == 'donchian').toList();
     final a2Signals = signals.where((s) => s.strategy == 'algo2').toList();
     final a3Signals = signals.where((s) => s.strategy == 'algo3').toList();
+    final a4Signals = signals.where((s) => s.strategy == 'algo4').toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,6 +667,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ratio: '1:2 R:R (+10% / -5%) · 10d max hold',
           signals: a3Signals,
           accentColor: c.gold,
+          c: c,
+        ),
+        const SizedBox(height: 10),
+        _engineCard(
+          title: 'Algo 4: 1h Squeeze Breakout',
+          ratio: '1:2.14 R:R (+7.5% / -3.5%) · Top 10 pairs',
+          signals: a4Signals,
+          accentColor: const Color(0xFFA855F7),
           c: c,
         ),
       ],

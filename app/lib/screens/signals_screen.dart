@@ -59,11 +59,12 @@ class _SignalsScreenState extends State<SignalsScreen> {
           (_resFilter == 'Won' && s.isWin) ||
           (_resFilter == 'Lost' && s.isLoss) ||
           (_resFilter == 'Expired' && s.isExpired);
-      // Three engines run side by side
+      // Four engines run side by side
       final matchEngine = _engineFilter == 'All' ||
           (_engineFilter == 'Algo 1' && s.isAlgo1) ||
           (_engineFilter == 'Algo 2' && s.isAlgo2) ||
-          (_engineFilter == 'Algo 3' && s.isAlgo3);
+          (_engineFilter == 'Algo 3' && s.isAlgo3) ||
+          (_engineFilter == 'Algo 4' && s.isAlgo4);
       return matchSearch && matchDir && matchRes && matchEngine;
     }).toList();
   }
@@ -218,6 +219,14 @@ class _SignalsScreenState extends State<SignalsScreen> {
             color: c.gold,
             onTap: () => setState(() => _engineFilter =
                 _engineFilter == 'Algo 3' ? 'All' : 'Algo 3'),
+          ),
+          const SizedBox(width: 7),
+          _FilterPill(
+            label: 'Algo 4 (1:2.1)',
+            active: _engineFilter == 'Algo 4',
+            color: const Color(0xFFA855F7),
+            onTap: () => setState(() => _engineFilter =
+                _engineFilter == 'Algo 4' ? 'All' : 'Algo 4'),
           ),
         ],
       ),

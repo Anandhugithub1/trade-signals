@@ -65,15 +65,18 @@ class TradeSignal {
   bool get isAlgo1 => strategy == 'donchian' || strategy == 'algo1';
   bool get isAlgo2 => strategy == 'algo2';
   bool get isAlgo3 => strategy == 'algo3';
+  bool get isAlgo4 => strategy == 'algo4';
   bool get isDonchian => isAlgo1;
   bool get isMeanReversion => strategy == 'mean_reversion';
-  bool get isRetiredEngine => !isAlgo1 && !isAlgo2 && !isAlgo3 && !isMeanReversion;
+  bool get isRetiredEngine =>
+      !isAlgo1 && !isAlgo2 && !isAlgo3 && !isAlgo4 && !isMeanReversion;
 
   /// Badge text for the feed card.
   String get strategyLabel {
     if (isAlgo1) return 'ALGO 1';
     if (isAlgo2) return 'ALGO 2';
     if (isAlgo3) return 'ALGO 3';
+    if (isAlgo4) return 'ALGO 4';
     if (isMeanReversion) return 'REVERT';
     return 'RETIRED';
   }
@@ -83,6 +86,7 @@ class TradeSignal {
     if (isAlgo1) return 'ALGO 1 (DONCHIAN 1:3 LONG)';
     if (isAlgo2) return 'ALGO 2 (SIDEWAYS RANGE 1:2)';
     if (isAlgo3) return 'ALGO 3 (MACRO SHORT 1:2)';
+    if (isAlgo4) return 'ALGO 4 (SQUEEZE 1:2.1)';
     if (isMeanReversion) return 'MEAN REVERSION (1:1)';
     return 'RETIRED ENGINE';
   }
@@ -92,6 +96,7 @@ class TradeSignal {
     if (isAlgo1) return '55-bar Long breakout on 4h bars, 1:3 R:R target (10d max hold, 24h momentum stall cut)';
     if (isAlgo2) return '4h Sideways Regime Range, ADX < 24 + Bollinger Reversion, 1:2 R:R (+8% / -4%, 6d max hold)';
     if (isAlgo3) return '4h Bearish Macro Breakdown Short, Price < EMA200 & EMA50, 1:2 R:R (+10% / -5%, +0.25% limit, 5d max hold)';
+    if (isAlgo4) return '1h Selective Squeeze Release + 4h Trend (EMA50/200, ADX > 20), 1:2.14 R:R (+7.5% / -3.5%, Top 10 pairs)';
     if (isMeanReversion) {
       return 'RSI + Bollinger Band range-fade on 4h bars, ~1:1 target';
     }

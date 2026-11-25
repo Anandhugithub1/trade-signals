@@ -15,6 +15,7 @@ export const ENGINES = [
   { key: 'donchian', label: 'Algo 1 (1:3 Breakout)', color: '#22c55e' },
   { key: 'algo2', label: 'Algo 2 (1:2 Sideways Range, 6d)', color: '#3b82f6' },
   { key: 'algo3', label: 'Algo 3 (1:2 Macro Short, 5d)', color: '#f59e0b' },
+  { key: 'algo4', label: 'Algo 4 (1:2.14 Squeeze 1h)', color: '#a855f7' },
 ] as const
 
 /**

@@ -1,12 +1,13 @@
 """
 generate_signals — creates trade signals for top crypto pairs by market cap.
 
-Three robust algorithmic engines run side by side:
+Three + One (4) algorithmic engines run side by side:
   1. Algo 1 (donchian.py) — 55-bar channel breakout, 4h bars, 1:3 R:R target.
   2. Algo 2 (algo2.py)    — 4h Sideways Regime Range, 1:2 R:R target (+8% / -4%), Long & Short.
   3. Algo 3 (algo3.py)    — 4h Bearish Macro Breakdown Short, 1:2 R:R target (+10% / -5%), SHORT only.
+  4. Algo 4 (algo4.py)    — 1h Selective Squeeze Breakout + 4h Trend, 1:2.14 R:R (+7.5% / -3.5%), Long & Short.
 
-Replaces the old 1:1 mean reversion engine with 1:2 Algo 2 and Algo 3.
+Replaces the old 1:1 mean reversion engine with 1:2 Algo 2, Algo 3, and Algo 4.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ import google.auth.transport.requests
 from donchian import analyze_donchian
 from algo2 import analyze_algo2
 from algo3 import analyze_algo3
+from algo4 import analyze_algo4, ALGO4_PAIRS, STRATEGY_TAG as ALGO4_TAG
 
 try:
     from dotenv import load_dotenv
@@ -88,10 +90,13 @@ TOP_PAIRS = [
 DONCHIAN_TAG = "donchian"  # Algo 1: 1:3 Breakout
 ALGO2_TAG    = "algo2"     # Algo 2: 1:2 Sideways Regime Range (4h)
 ALGO3_TAG    = "algo3"     # Algo 3: 1:2 Bearish Macro Breakdown (Short)
+# ALGO4_TAG  = "algo4"     # Algo 4: 1:2.14 Selective 1h Squeeze Breakout (imported from algo4)
 LEGACY_TAG   = "legacy"
 
+ALL_PAIRS    = list(dict.fromkeys(TOP_PAIRS + ALGO4_PAIRS))
+
 MAX_SIGNALS_PER_ENGINE = 3
-MAX_SIGNALS            = MAX_SIGNALS_PER_ENGINE * 3  # 9 max/day across all 3 engines
+MAX_SIGNALS            = MAX_SIGNALS_PER_ENGINE * 4  # 12 max/day across all 4 engines
 CANDLE_LIMIT           = 300
 SEP = "-" * 60
 
@@ -392,7 +397,7 @@ def handler(event=None, context=None):
     today_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     print(f"\n[generate_signals] Started at {today_str}")
 
-    # Daily cap check across all 3 engines
+    # Daily cap check across all 4 engines
     today_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
     today_rows  = (
         supabase.table("trade_signals")
@@ -408,25 +413,29 @@ def handler(event=None, context=None):
                        if (r.get("strategy") or LEGACY_TAG) == ALGO2_TAG),
         ALGO3_TAG: sum(1 for r in today_rows
                        if (r.get("strategy") or LEGACY_TAG) == ALGO3_TAG),
+        ALGO4_TAG: sum(1 for r in today_rows
+                       if (r.get("strategy") or LEGACY_TAG) == ALGO4_TAG),
     }
     donchian_slots = max(0, MAX_SIGNALS_PER_ENGINE - today_by_engine[DONCHIAN_TAG])
     algo2_slots    = max(0, MAX_SIGNALS_PER_ENGINE - today_by_engine[ALGO2_TAG])
     algo3_slots    = max(0, MAX_SIGNALS_PER_ENGINE - today_by_engine[ALGO3_TAG])
+    algo4_slots    = max(0, MAX_SIGNALS_PER_ENGINE - today_by_engine[ALGO4_TAG])
     today_count    = len(today_rows)
-    slots_left     = donchian_slots + algo2_slots + algo3_slots
+    slots_left     = donchian_slots + algo2_slots + algo3_slots + algo4_slots
 
     print(f"[generate_signals] Signals today: {today_count} / {MAX_SIGNALS}  "
           f"(Algo1-Donchian: {today_by_engine[DONCHIAN_TAG]}/{MAX_SIGNALS_PER_ENGINE}, "
           f"Algo2-Sideways: {today_by_engine[ALGO2_TAG]}/{MAX_SIGNALS_PER_ENGINE}, "
-          f"Algo3-Short: {today_by_engine[ALGO3_TAG]}/{MAX_SIGNALS_PER_ENGINE})")
+          f"Algo3-Short: {today_by_engine[ALGO3_TAG]}/{MAX_SIGNALS_PER_ENGINE}, "
+          f"Algo4-Squeeze: {today_by_engine[ALGO4_TAG]}/{MAX_SIGNALS_PER_ENGINE})")
 
     if slots_left == 0:
-        print(f"[generate_signals] All 3 engines at daily cap of "
+        print(f"[generate_signals] All 4 engines at daily cap of "
               f"{MAX_SIGNALS_PER_ENGINE} — skipping run.\n")
         return {"statusCode": 200, "body": json.dumps({"skipped": True, "today_count": today_count})}
 
     print(f"[generate_signals] Room for {donchian_slots} Algo1 + "
-          f"{algo2_slots} Algo2 + {algo3_slots} Algo3 signal(s) this run.\n")
+          f"{algo2_slots} Algo2 + {algo3_slots} Algo3 + {algo4_slots} Algo4 signal(s) this run.\n")
 
     fg_score, fg_raw, fg_reason = get_fear_greed()
     fg_label = fg_reason.split(" — ")[0] if " — " in fg_reason else fg_reason
@@ -445,8 +454,12 @@ def handler(event=None, context=None):
     donchian_candidates = []
     algo2_candidates    = []
     algo3_candidates    = []
+    algo4_candidates    = []
 
-    for pair in TOP_PAIRS:
+    top_set   = set(TOP_PAIRS)
+    algo4_set = set(ALGO4_PAIRS)
+
+    for pair in ALL_PAIRS:
         try:
             existing = (
                 supabase.table("trade_signals")
@@ -457,11 +470,18 @@ def handler(event=None, context=None):
             ).data or []
             held_by = {r.get("strategy") or LEGACY_TAG for r in existing}
 
+            in_top   = pair in top_set
+            in_algo4 = pair in algo4_set
+
+            need_algo1 = in_top and DONCHIAN_TAG not in held_by
+            need_algo2 = in_top and ALGO2_TAG not in held_by
+            need_algo3 = in_top and ALGO3_TAG not in held_by
+            need_algo4 = in_algo4 and ALGO4_TAG not in held_by
+
             d4 = None
             d1 = None
 
-            # Fetch 4h candles if any engine has room for this pair
-            if not (DONCHIAN_TAG in held_by and ALGO2_TAG in held_by and ALGO3_TAG in held_by):
+            if need_algo1 or need_algo2 or need_algo3 or need_algo4 or in_top:
                 try:
                     d4 = fetch_candles(pair, interval="4h")
                     if is_stale_feed(d4):
@@ -477,56 +497,72 @@ def handler(event=None, context=None):
                 continue
 
             stats["analysed"] += 1
-            breadth.append({"pair": pair, "score": _pair_trend_direction(d4)})
+            if in_top:
+                breadth.append({"pair": pair, "score": _pair_trend_direction(d4)})
             live_px = get_live_price(pair)
 
-            # Fetch 1h candles if Algo 2 or Algo 3 need them
-            if ALGO2_TAG not in held_by or ALGO3_TAG not in held_by:
+            # Fetch 1h candles if Algo 2, Algo 3, or Algo 4 needs them
+            if need_algo2 or need_algo3 or need_algo4:
                 try:
                     d1 = fetch_candles(pair, interval="1h")
                 except Exception as exc:
                     print(f"  [1H FETCH ERR] {pair}: {exc}")
                     d1 = None
 
-            # Evaluate Algo 1 (Donchian 1:3 Breakout)
-            if DONCHIAN_TAG in held_by:
-                print(f"  [SKIP] {pair:<12} — Algo 1 (Donchian) position already open")
-            else:
-                try:
-                    dsig = analyze_donchian(pair, d4, live_px)
-                    if dsig:
-                        donchian_candidates.append(dsig)
-                        print(f"  [ALGO 1] {pair:<12} {dsig['direction'].upper():<5} "
-                              f"entry={dsig['entry']:,.4f} "
-                              f"({dsig['_rank']:.2f} ATR beyond channel)")
-                except Exception as exc:
-                    print(f"  [ALGO 1 ERR] {pair}: {exc}")
+            if in_top:
+                # Evaluate Algo 1 (Donchian 1:3 Breakout)
+                if DONCHIAN_TAG in held_by:
+                    print(f"  [SKIP] {pair:<12} — Algo 1 (Donchian) position already open")
+                else:
+                    try:
+                        dsig = analyze_donchian(pair, d4, live_px)
+                        if dsig:
+                            donchian_candidates.append(dsig)
+                            print(f"  [ALGO 1] {pair:<12} {dsig['direction'].upper():<5} "
+                                  f"entry={dsig['entry']:,.4f} "
+                                  f"({dsig['_rank']:.2f} ATR beyond channel)")
+                    except Exception as exc:
+                        print(f"  [ALGO 1 ERR] {pair}: {exc}")
 
-            # Evaluate Algo 2 (Macro Bull Momentum 1:2)
-            if ALGO2_TAG in held_by:
-                print(f"  [SKIP] {pair:<12} — Algo 2 (Bull Momentum) position already open")
-            elif d1 is not None:
-                try:
-                    a2sig = analyze_algo2(pair, d1, d4, live_px)
-                    if a2sig:
-                        algo2_candidates.append(a2sig)
-                        print(f"  [ALGO 2] {pair:<12} {a2sig['direction'].upper():<5} "
-                              f"entry={a2sig['entry']:,.4f} rr=1:{a2sig['rr_ratio']:.2f}")
-                except Exception as exc:
-                    print(f"  [ALGO 2 ERR] {pair}: {exc}")
+                # Evaluate Algo 2 (Sideways Regime Range 1:2)
+                if ALGO2_TAG in held_by:
+                    print(f"  [SKIP] {pair:<12} — Algo 2 (Sideways) position already open")
+                elif d1 is not None:
+                    try:
+                        a2sig = analyze_algo2(pair, d1, d4, live_px)
+                        if a2sig:
+                            algo2_candidates.append(a2sig)
+                            print(f"  [ALGO 2] {pair:<12} {a2sig['direction'].upper():<5} "
+                                  f"entry={a2sig['entry']:,.4f} rr=1:{a2sig['rr_ratio']:.2f}")
+                    except Exception as exc:
+                        print(f"  [ALGO 2 ERR] {pair}: {exc}")
 
-            # Evaluate Algo 3 (Macro Bearish Breakdown Short 1:2)
-            if ALGO3_TAG in held_by:
-                print(f"  [SKIP] {pair:<12} — Algo 3 (Short) position already open")
-            else:
-                try:
-                    a3sig = analyze_algo3(pair, d4, d1, live_px)
-                    if a3sig:
-                        algo3_candidates.append(a3sig)
-                        print(f"  [ALGO 3] {pair:<12} {a3sig['direction'].upper():<5} "
-                              f"entry={a3sig['entry']:,.4f} rr=1:{a3sig['rr_ratio']:.2f}")
-                except Exception as exc:
-                    print(f"  [ALGO 3 ERR] {pair}: {exc}")
+                # Evaluate Algo 3 (Bearish Macro Breakdown Short 1:2)
+                if ALGO3_TAG in held_by:
+                    print(f"  [SKIP] {pair:<12} — Algo 3 (Short) position already open")
+                else:
+                    try:
+                        a3sig = analyze_algo3(pair, d4, d1, live_px)
+                        if a3sig:
+                            algo3_candidates.append(a3sig)
+                            print(f"  [ALGO 3] {pair:<12} {a3sig['direction'].upper():<5} "
+                                  f"entry={a3sig['entry']:,.4f} rr=1:{a3sig['rr_ratio']:.2f}")
+                    except Exception as exc:
+                        print(f"  [ALGO 3 ERR] {pair}: {exc}")
+
+            if in_algo4:
+                # Evaluate Algo 4 (Selective 1h Squeeze Breakout)
+                if ALGO4_TAG in held_by:
+                    print(f"  [SKIP] {pair:<12} — Algo 4 (Squeeze 1h) position already open")
+                elif d1 is not None:
+                    try:
+                        a4sig = analyze_algo4(pair, d1, d4, live_px)
+                        if a4sig:
+                            algo4_candidates.append(a4sig)
+                            print(f"  [ALGO 4] {pair:<12} {a4sig['direction'].upper():<5} "
+                                  f"entry={a4sig['entry']:,.4f} rr=1:{a4sig['rr_ratio']:.2f}")
+                    except Exception as exc:
+                        print(f"  [ALGO 4 ERR] {pair}: {exc}")
 
         except requests.HTTPError as exc:
             msg = f"{pair}: API HTTP {exc.response.status_code} (all providers failed)"
@@ -541,6 +577,7 @@ def handler(event=None, context=None):
     donchian_candidates.sort(key=lambda s: -s["_rank"])
     algo2_candidates.sort(key=lambda s: -s["_rank"])
     algo3_candidates.sort(key=lambda s: -s["_rank"])
+    algo4_candidates.sort(key=lambda s: -s["_rank"])
 
     donchian_take = donchian_candidates[:donchian_slots]
     used_pairs = {s["pair"] for s in donchian_take}
@@ -551,17 +588,23 @@ def handler(event=None, context=None):
 
     algo3_eligible = [s for s in algo3_candidates if s["pair"] not in used_pairs]
     algo3_take = algo3_eligible[:algo3_slots]
+    used_pairs.update(s["pair"] for s in algo3_take)
+
+    algo4_eligible = [s for s in algo4_candidates if s["pair"] not in used_pairs]
+    algo4_take = algo4_eligible[:algo4_slots]
 
     to_insert = (
         [{"signal": s, "engine": DONCHIAN_TAG} for s in donchian_take]
         + [{"signal": s, "engine": ALGO2_TAG} for s in algo2_take]
         + [{"signal": s, "engine": ALGO3_TAG} for s in algo3_take]
+        + [{"signal": s, "engine": ALGO4_TAG} for s in algo4_take]
     )
 
     print(f"\n  Engine mix: {len(donchian_take)}/{donchian_slots} Algo1 + "
           f"{len(algo2_take)}/{algo2_slots} Algo2 + "
-          f"{len(algo3_take)}/{algo3_slots} Algo3  "
-          f"[{len(donchian_candidates)} / {len(algo2_candidates)} / {len(algo3_candidates)} qualified]")
+          f"{len(algo3_take)}/{algo3_slots} Algo3 + "
+          f"{len(algo4_take)}/{algo4_slots} Algo4  "
+          f"[{len(donchian_candidates)} / {len(algo2_candidates)} / {len(algo3_candidates)} / {len(algo4_candidates)} qualified]")
 
     # ── Pass 3: insert the winners ────────────────────────────────────────────
     if to_insert:
@@ -602,7 +645,8 @@ def handler(event=None, context=None):
     print(f"  Inserted         : {stats['inserted']}  "
           f"(Algo1 {stats.get('inserted_' + DONCHIAN_TAG, 0)}, "
           f"Algo2 {stats.get('inserted_' + ALGO2_TAG, 0)}, "
-          f"Algo3 {stats.get('inserted_' + ALGO3_TAG, 0)}; "
+          f"Algo3 {stats.get('inserted_' + ALGO3_TAG, 0)}, "
+          f"Algo4 {stats.get('inserted_' + ALGO4_TAG, 0)}; "
           f"cap {MAX_SIGNALS_PER_ENGINE}/engine, today total="
           f"{today_count + stats['inserted']})")
     print(f"  No signal        : {stats['no_signal']}")

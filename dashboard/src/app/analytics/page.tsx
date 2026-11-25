@@ -35,7 +35,7 @@ const Tip = memo(({ active, payload, label }: any) => {
           <span className="ml-auto font-bold text-white pl-4">
             {p.name === 'P&L'
               ? `${p.value >= 0 ? '+' : '−'}$${Math.abs(p.value)}`
-              : ['donchian', 'algo2', 'algo3', 'mean_reversion'].includes(p.name)
+              : ['donchian', 'algo2', 'algo3', 'algo4', 'mean_reversion'].includes(p.name)
               ? `${p.value >= 0 ? '+' : ''}${p.value}R`
               : `${p.value}${['Win Rate','Precision','Bullish','Neutral','Bearish'].includes(p.name) ? '%' : ''}`}
           </span>
@@ -253,6 +253,7 @@ export default function Analytics() {
         donchian: last['donchian'] ?? null,
         algo2: last['algo2'] ?? null,
         algo3: last['algo3'] ?? null,
+        algo4: last['algo4'] ?? null,
       }
     })
   }, [signals])
@@ -352,11 +353,11 @@ export default function Analytics() {
         {/* ── Engine comparison ── */}
         <Section
           title="Engine Comparison"
-          sub="Algo 1 (1:3 breakout, 10d) vs Algo 2 (1:2 sideways range, 6d) vs Algo 3 (1:2 macro short, 5d) — win rate, profit factor, and realized R-multiple per trade, computed from actual entry/stop/target/close."
+          sub="Algo 1 (1:3 breakout, 10d) vs Algo 2 (1:2 sideways range, 6d) vs Algo 3 (1:2 macro short, 5d) vs Algo 4 (1:2.14 1h squeeze) — win rate, profit factor, and realized R-multiple per trade, computed from actual entry/stop/target/close."
         >
           {!mounted ? <Skel h={280} /> : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {engineStats.map(e => {
                   const wrC = e.winRate >= 50 ? '#22c55e' : e.winRate >= 35 ? '#f59e0b' : '#ef4444'
                   const pfC = e.pf >= 1.2 ? '#22c55e' : e.pf >= 1 ? '#f59e0b' : '#ef4444'
@@ -407,6 +408,7 @@ export default function Analytics() {
                     <Line type="monotone" dataKey="donchian" stroke="#22c55e" strokeWidth={2.5} dot={false} connectNulls />
                     <Line type="monotone" dataKey="algo2" stroke="#3b82f6" strokeWidth={2.5} dot={false} connectNulls />
                     <Line type="monotone" dataKey="algo3" stroke="#f59e0b" strokeWidth={2.5} dot={false} connectNulls />
+                    <Line type="monotone" dataKey="algo4" stroke="#a855f7" strokeWidth={2.5} dot={false} connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               )}

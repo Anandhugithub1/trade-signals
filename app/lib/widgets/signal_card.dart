@@ -328,6 +328,8 @@ class _EngineChip extends StatelessWidget {
       color = c.accent;
     } else if (signal.isAlgo3) {
       color = c.gold;
+    } else if (signal.isAlgo4) {
+      color = const Color(0xFFA855F7);
     } else {
       color = c.t3;
     }
