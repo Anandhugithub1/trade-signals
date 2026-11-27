@@ -8,7 +8,7 @@ class AppTheme {
         colors: AppColors.dark,
         primary: AppColors.dark.accent,
         buttonPrimary: AppColors.dark.accentFill,
-        surfaceColor: const Color(0xFF111827),
+        surfaceColor: AppColors.dark.surface,
       );
 
   static ThemeData get light => _build(
@@ -16,7 +16,7 @@ class AppTheme {
         colors: AppColors.light,
         primary: AppColors.light.accent,
         buttonPrimary: AppColors.light.accentFill,
-        surfaceColor: const Color(0xFFFFFFFF),
+        surfaceColor: AppColors.light.surface,
       );
 
   static ThemeData _build({

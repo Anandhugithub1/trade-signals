@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/signal.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/theme_controller.dart';
 import 'notification_settings_screen.dart';
 
 // Derives a display name from an email address.
@@ -421,16 +422,75 @@ class _MenuCardState extends State<_MenuCard> {
         border: Border.all(color: c.border),
       ),
       child: Column(
-        children: items.asMap().entries.map((e) {
-          final (icon, label, sub, color, onTap) = e.value;
-          final isLast = e.key == items.length - 1;
-          return Column(
-            children: [
-              _MenuRow(icon: icon, label: label, sub: sub, color: color, onTap: onTap),
-              if (!isLast) Divider(height: 1, color: c.border, indent: 58),
-            ],
-          );
-        }).toList(),
+        children: [
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeController.mode,
+            builder: (context, mode, _) {
+              final isDark = mode == ThemeMode.dark;
+              return InkWell(
+                onTap: () => ThemeController.toggle(),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: c.accentBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                          color: c.accent,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Appearance',
+                              style: TextStyle(
+                                color: c.t1,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              isDark ? 'Cinema Dark' : 'Light Mode',
+                              style: TextStyle(color: c.t3, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: isDark,
+                        onChanged: (_) => ThemeController.toggle(),
+                        activeTrackColor: c.accentFill,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          Divider(height: 1, color: c.border, indent: 58),
+          ...items.asMap().entries.map((e) {
+            final (icon, label, sub, color, onTap) = e.value;
+            final isLast = e.key == items.length - 1;
+            return Column(
+              children: [
+                _MenuRow(icon: icon, label: label, sub: sub, color: color, onTap: onTap),
+                if (!isLast) Divider(height: 1, color: c.border, indent: 58),
+              ],
+            );
+          }),
+        ],
       ),
     );
   }

@@ -249,6 +249,7 @@ class _HeroPerformanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final winPct = stats.winRate;
     final totalR = stats.totalR;
     final positive = totalR >= 0;
@@ -256,13 +257,13 @@ class _HeroPerformanceCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)],
-          stops: [0.0, 0.5, 1.0],
+          colors: c.heroGradient,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.heroBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -271,10 +272,10 @@ class _HeroPerformanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'PERFORMANCE',
                 style: TextStyle(
-                  color: Color(0xFFDBEAFE),
+                  color: c.heroLabel,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.0,
@@ -283,8 +284,9 @@ class _HeroPerformanceCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
+                  color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
                 child: const Text(
                   '1 Year',
@@ -306,11 +308,12 @@ class _HeroPerformanceCard extends StatelessWidget {
               Text(
                 '${positive ? '+' : ''}${totalR.toStringAsFixed(1)}R',
                 style: TextStyle(
-                  color: positive ? const Color(0xFF86EFAC) : const Color(0xFFFCA5A5),
-                  fontSize: 52,
+                  color: positive ? c.heroProfit : c.heroLoss,
+                  fontSize: 50,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -2,
                   height: 1.0,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(width: 10),
@@ -333,14 +336,14 @@ class _HeroPerformanceCard extends StatelessWidget {
                       children: [
                         Icon(
                           positive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                          color: const Color(0xFFDBEAFE),
+                          color: c.heroLabel,
                           size: 14,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           '${(winPct * 100).toStringAsFixed(0)}% win rate',
-                          style: const TextStyle(
-                            color: Color(0xFFDBEAFE),
+                          style: TextStyle(
+                            color: c.heroLabel,
                             fontSize: 12,
                           ),
                         ),
@@ -359,15 +362,15 @@ class _HeroPerformanceCard extends StatelessWidget {
             child: Stack(
               children: [
                 Container(
-                  height: 7,
-                  color: Colors.white.withValues(alpha: 0.15),
+                  height: 6,
+                  color: Colors.white.withValues(alpha: 0.14),
                 ),
                 FractionallySizedBox(
                   widthFactor: winPct.clamp(0.0, 1.0),
                   child: Container(
-                    height: 7,
+                    height: 6,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: c.heroProfit,
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
@@ -380,11 +383,11 @@ class _HeroPerformanceCard extends StatelessWidget {
           // Stats row
           Row(
             children: [
-              _HeroStat(value: '${stats.wins}', label: 'Won', color: const Color(0xFF86EFAC)),
+              _HeroStat(value: '${stats.wins}', label: 'Won', color: c.heroProfit),
               _HeroStatDivider(),
-              _HeroStat(value: '${stats.losses}', label: 'Lost', color: const Color(0xFFFCA5A5)),
+              _HeroStat(value: '${stats.losses}', label: 'Lost', color: c.heroLoss),
               _HeroStatDivider(),
-              _HeroStat(value: '${stats.pending}', label: 'Active', color: const Color(0xFF93C5FD)),
+              _HeroStat(value: '${stats.pending}', label: 'Active', color: c.heroLabel),
               _HeroStatDivider(),
               _HeroStat(value: '${stats.total}', label: 'Total', color: Colors.white),
             ],
@@ -404,18 +407,25 @@ class _HeroStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             value,
-            style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+            style: TextStyle(
+              color: color,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: Color(0xFFDBEAFE), fontSize: 11),
+            style: TextStyle(color: c.heroLabel, fontSize: 11),
           ),
         ],
       ),

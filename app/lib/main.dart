@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'services/push_notification_service.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_colors.dart';
+import 'theme/theme_controller.dart';
 import 'screens/analytics_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
@@ -26,16 +27,13 @@ void main() async {
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey, // ignore: deprecated_member_use
   );
+  await ThemeController.load();
   try {
     await PushNotificationService.init();
   } catch (e) {
     debugPrint('[Main] PushNotificationService init skipped: $e');
   }
 
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-  ));
   runApp(const ZenviqApp());
 }
 
@@ -44,21 +42,31 @@ class ZenviqApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Zenviq',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      // MVP opens directly into the main feed shell
-      initialRoute: '/main',
-      routes: {
-        '/main': (_) => const MainShell(),
-        '/disclaimer': (_) => const DisclaimerScreen(isOnboarding: true),
-        '/disclaimer/info': (_) => const DisclaimerScreen(isOnboarding: false),
-        // Auth routes kept for future use
-        '/login': (_) => const LoginScreen(),
-        '/register': (_) => const RegisterScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (context, themeMode, _) {
+        final isDark = themeMode == ThemeMode.dark;
+        SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        ));
+        return MaterialApp(
+          title: 'Zenviq',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeMode,
+          // MVP opens directly into the main feed shell
+          initialRoute: '/main',
+          routes: {
+            '/main': (_) => const MainShell(),
+            '/disclaimer': (_) => const DisclaimerScreen(isOnboarding: true),
+            '/disclaimer/info': (_) => const DisclaimerScreen(isOnboarding: false),
+            // Auth routes kept for future use
+            '/login': (_) => const LoginScreen(),
+            '/register': (_) => const RegisterScreen(),
+          },
+        );
       },
     );
   }

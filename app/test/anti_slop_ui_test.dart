@@ -5,6 +5,7 @@ import 'package:zenviq/screens/disclaimer_screen.dart';
 import 'package:zenviq/screens/signal_detail_screen.dart';
 import 'package:zenviq/theme/app_colors.dart';
 import 'package:zenviq/theme/app_theme.dart';
+import 'package:zenviq/theme/theme_controller.dart';
 import 'package:zenviq/widgets/disclaimer_banner.dart';
 
 TradeSignal _samplePending() => TradeSignal(
@@ -80,8 +81,15 @@ void main() {
     });
   }
 
-  test('AppColors algo4 and accentFill tokens stay distinct', () {
+  test('AppColors Cinema Dark tokens and ThemeController toggle work cleanly',
+      () async {
     expect(AppColors.dark.algo4, isNot(AppColors.light.algo4));
-    expect(AppColors.dark.accentFill, const Color(0xFF2563EB));
+    expect(AppColors.dark.accentFill, const Color(0xFF4F46E5));
+    expect(AppColors.dark.bg, const Color(0xFF050506));
+    expect(ThemeController.mode.value, ThemeMode.dark);
+    await ThemeController.toggle();
+    expect(ThemeController.mode.value, ThemeMode.light);
+    await ThemeController.toggle();
+    expect(ThemeController.mode.value, ThemeMode.dark);
   });
 }
