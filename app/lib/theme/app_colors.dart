@@ -36,69 +36,69 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color t2;
   final Color t3;
 
-  // Cinema Dark palette (deep obsidian surfaces, hairline borders, indigo accent).
+  // Luminous Cobalt & Gold palette (rich sapphire surfaces, electric blue & gold).
   static const dark = AppColors(
-    bg: Color(0xFF050506),
-    surface: Color(0xFF0A0A0D),
-    card: Color(0xFF0F1014),
-    border: Color(0xFF232530),
+    bg: Color(0xFF0B1528),
+    surface: Color(0xFF101D36),
+    card: Color(0xFF142342),
+    border: Color(0xFF233963),
     long: Color(0xFF4ADE80),
-    longBg: Color(0xFF0A1F14),
+    longBg: Color(0xFF0E3325),
     short: Color(0xFFFB7185),
-    shortBg: Color(0xFF240D14),
-    accent: Color(0xFF818CF8),
-    accentBg: Color(0xFF141528),
+    shortBg: Color(0xFF381628),
+    accent: Color(0xFF60A5FA),
+    accentBg: Color(0xFF172E59),
     gold: Color(0xFFFBBF24),
-    goldBg: Color(0xFF1F180A),
-    t1: Color(0xFFEDEDEF),
-    t2: Color(0xFFA1A6B3),
-    t3: Color(0xFF8E93A2),
+    goldBg: Color(0xFF2A221A),
+    t1: Color(0xFFF8FAFC),
+    t2: Color(0xFFCBD5E1),
+    t3: Color(0xFF94A3B8),
   );
 
-  // Cinema Light counterpart tuned for WCAG AA contrast on paper surfaces.
+  // Paired Bright Royal Blue daylight counterpart.
   static const light = AppColors(
-    bg: Color(0xFFF7F7F9),
-    surface: Color(0xFFFFFFFF),
+    bg: Color(0xFFF8FAFC),
+    surface: Color(0xFFF1F5F9),
     card: Color(0xFFFFFFFF),
-    border: Color(0xFFE2E4EA),
+    border: Color(0xFFDCE5F2),
     long: Color(0xFF15803D),
-    longBg: Color(0xFFF0FDF4),
+    longBg: Color(0xFFDCFCE7),
     short: Color(0xFFBE123C),
     shortBg: Color(0xFFFFF1F2),
-    accent: Color(0xFF4338CA),
-    accentBg: Color(0xFFEEF2FF),
+    accent: Color(0xFF1D4ED8),
+    accentBg: Color(0xFFEFF6FF),
     gold: Color(0xFFB45309),
     goldBg: Color(0xFFFFFBEB),
-    t1: Color(0xFF0F1014),
-    t2: Color(0xFF474A57),
-    t3: Color(0xFF575B6B),
+    t1: Color(0xFF0F172A),
+    t2: Color(0xFF475569),
+    t3: Color(0xFF57657A),
   );
 
   bool get isDark => bg.computeLuminance() < 0.2;
 
-  /// High-contrast indigo fill for primary buttons carrying white label text.
-  Color get accentFill => const Color(0xFF4F46E5);
+  /// Vivid royal cobalt fill for primary CTA buttons carrying white label text.
+  Color get accentFill => const Color(0xFF2563EB);
 
   /// Distinct Algo 4 color meeting 4.5:1 contrast in both themes.
   Color get algo4 => isDark ? const Color(0xFFC084FC) : const Color(0xFF7E22CE);
 
   /// Soft purple tint backing Algo 4 icon/badges.
-  Color get algo4Bg => isDark ? const Color(0xFF1E1033) : const Color(0xFFF3E8FF);
+  Color get algo4Bg => isDark ? const Color(0xFF231942) : const Color(0xFFF3E8FF);
 
-  /// Cinema Dark subtle obsidian surface tint for hero performance cards.
+  /// Rich sapphire gradient for hero performance cards.
   List<Color> get heroGradient => isDark
-      ? const [Color(0xFF11121A), Color(0xFF0A0A0E)]
-      : const [Color(0xFF181A28), Color(0xFF232642)];
+      ? const [Color(0xFF1E3A8A), Color(0xFF172554)]
+      : const [Color(0xFF1E3A8A), Color(0xFF1E40AF)];
 
   Color get heroBorder => isDark
-      ? const Color(0xFF2B2E40)
-      : const Color(0xFF373A58);
+      ? const Color(0xFF3B82F6)
+      : const Color(0xFF1D4ED8);
 
-  Color get heroLabel => isDark ? const Color(0xFF9EA4B8) : const Color(0xFFC7D2FE);
+  Color get heroLabel => isDark ? const Color(0xFFBFDBFE) : const Color(0xFFDBEAFE);
 
   Color get heroProfit => isDark ? const Color(0xFF4ADE80) : const Color(0xFF86EFAC);
 
-  Color get heroLoss => isDark ? const Color(0xFFFB7185) : const Color(0xFFFCA5A5);
+  Color get heroLoss => isDark ? const Color(0xFFFDA4AF) : const Color(0xFFFECDD3);
 
   @override
   AppColors copyWith({

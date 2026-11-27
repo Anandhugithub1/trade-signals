@@ -81,8 +81,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         indicatorColor: isLight
-            ? primary.withValues(alpha: 0.10)
-            : Colors.white.withValues(alpha: 0.08),
+            ? primary.withValues(alpha: 0.12)
+            : colors.accentFill.withValues(alpha: 0.24),
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),

@@ -111,8 +111,8 @@ class _MainShellState extends State<MainShell> {
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           indicatorColor: c.isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : c.accent.withValues(alpha: 0.10),
+              ? c.accentFill.withValues(alpha: 0.24)
+              : c.accent.withValues(alpha: 0.12),
           indicatorShape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

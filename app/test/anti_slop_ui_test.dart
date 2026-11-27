@@ -81,11 +81,12 @@ void main() {
     });
   }
 
-  test('AppColors Cinema Dark tokens and ThemeController toggle work cleanly',
+  test('AppColors Luminous Cobalt & Gold tokens and ThemeController toggle work cleanly',
       () async {
     expect(AppColors.dark.algo4, isNot(AppColors.light.algo4));
-    expect(AppColors.dark.accentFill, const Color(0xFF4F46E5));
-    expect(AppColors.dark.bg, const Color(0xFF050506));
+    expect(AppColors.dark.accentFill, const Color(0xFF2563EB));
+    expect(AppColors.dark.bg, const Color(0xFF0B1528));
+    expect(AppColors.dark.heroBorder, const Color(0xFF3B82F6));
     expect(ThemeController.mode.value, ThemeMode.dark);
     await ThemeController.toggle();
     expect(ThemeController.mode.value, ThemeMode.light);

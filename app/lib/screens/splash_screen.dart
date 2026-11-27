@@ -98,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
     final bottomFade = _enter(Tween(begin: 0.0, end: 1.0), 0.75, 1.0);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF050506),
+      backgroundColor: const Color(0xFF0B1528),
       body: Stack(
         children: [
           const Positioned.fill(child: _Background()),
@@ -112,32 +112,32 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Outer spinning arc (indigo, clockwise)
+                      // Outer spinning arc (cobalt sky, clockwise)
                       AnimatedBuilder(
                         animation: _spinCtrl,
                         builder: (context, child) => CustomPaint(
                           size: const Size(164, 164),
                           painter: _ArcPainter(
                             angle: _spinCtrl.value * 2 * pi,
-                            color: const Color(0xFF818CF8),
+                            color: const Color(0xFF60A5FA),
                             sweep: 2.0,
                             strokeWidth: 2.0,
-                            opacity: 0.75,
+                            opacity: 0.80,
                           ),
                         ),
                       ),
 
-                      // Inner spinning arc (emerald, counter-clockwise)
+                      // Inner spinning arc (gold, counter-clockwise)
                       AnimatedBuilder(
                         animation: _spinCtrl,
                         builder: (context, child) => CustomPaint(
                           size: const Size(134, 134),
                           painter: _ArcPainter(
                             angle: pi + _spinCtrl.value * 2 * pi * -0.65,
-                            color: const Color(0xFF4ADE80),
+                            color: const Color(0xFFFBBF24),
                             sweep: 1.3,
                             strokeWidth: 1.5,
-                            opacity: 0.55,
+                            opacity: 0.65,
                           ),
                         ),
                       ),
@@ -156,8 +156,8 @@ class _SplashScreenState extends State<SplashScreen>
                                 borderRadius: BorderRadius.circular(30),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF4F46E5).withValues(
-                                      alpha: 0.35 + _pulseCtrl.value * 0.45,
+                                    color: const Color(0xFF2563EB).withValues(
+                                      alpha: 0.38 + _pulseCtrl.value * 0.42,
                                     ),
                                     blurRadius: 28 + _pulseCtrl.value * 24,
                                     spreadRadius: 2 + _pulseCtrl.value * 8,
@@ -191,7 +191,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: const Text(
                       'Zenviq',
                       style: TextStyle(
-                        color: Color(0xFFEDEDEF),
+                        color: Color(0xFFF8FAFC),
                         fontSize: 40,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -1.4,
@@ -210,7 +210,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: const Text(
                       'Crypto Perpetual Futures Signals',
                       style: TextStyle(
-                        color: Color(0xFFC7D2FE),
+                        color: Color(0xFFBFDBFE),
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.2,
@@ -236,7 +236,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const Text(
                     'Loading signals...',
                     style: TextStyle(
-                      color: Color(0xFF8E93A2),
+                      color: Color(0xFF94A3B8),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.3,
