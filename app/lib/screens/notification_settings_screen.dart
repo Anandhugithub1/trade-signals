@@ -119,10 +119,10 @@ class _NotificationSettingsScreenState
                         color: c.t1, fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 ...const [
-                  (Icons.bolt_rounded,        'New trading signals',         'LONG / SHORT with entry, SL, TP'),
-                  (Icons.check_circle_outline, 'Signal closed — WIN',         'Take profit hit'),
-                  (Icons.cancel_outlined,      'Signal closed — LOSS',        'Stop loss hit'),
-                  (Icons.schedule_rounded,     'Signal expiring soon',        'Less than 12 hours remaining'),
+                  (Icons.candlestick_chart_rounded, 'New trading signals', 'LONG / SHORT with entry, SL, TP'),
+                  (Icons.check_circle_outline, 'Signal closed: WIN',  'Take profit hit'),
+                  (Icons.cancel_outlined,      'Signal closed: LOSS', 'Stop loss hit'),
+                  (Icons.schedule_rounded,     'Signal expiring soon', 'Less than 12 hours remaining'),
                 ].map((item) {
                   final (icon, title, sub) = item;
                   return Padding(

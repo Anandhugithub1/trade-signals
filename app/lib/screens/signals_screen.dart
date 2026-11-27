@@ -224,7 +224,7 @@ class _SignalsScreenState extends State<SignalsScreen> {
           _FilterPill(
             label: 'Algo 4 (1:2.1)',
             active: _engineFilter == 'Algo 4',
-            color: const Color(0xFFA855F7),
+            color: c.algo4,
             onTap: () => setState(() => _engineFilter =
                 _engineFilter == 'Algo 4' ? 'All' : 'Algo 4'),
           ),
@@ -295,7 +295,7 @@ class _SignalsScreenState extends State<SignalsScreen> {
     }
     if (_filtered.isEmpty) {
       return EmptyView(
-        icon: _signals.isEmpty ? Icons.bolt_outlined : Icons.search_off_rounded,
+        icon: _signals.isEmpty ? Icons.candlestick_chart_outlined : Icons.search_off_rounded,
         title: _signals.isEmpty ? 'No signals yet' : 'No matches',
         subtitle: _signals.isEmpty
             ? 'Signals will appear here once the generator runs.'

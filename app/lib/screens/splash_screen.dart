@@ -77,7 +77,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // ── entrance animations ──────────────────────────────
     final logoScale = _enter(
       Tween(begin: 0.0, end: 1.0), 0.0, 0.55,
       curve: Curves.elasticOut,
@@ -102,15 +101,11 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: const Color(0xFF060C16),
       body: Stack(
         children: [
-          // ── Layer 1: background grid + glows ──
           const Positioned.fill(child: _Background()),
-
-          // ── Layer 2: main content ──
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ── Logo area: spinning rings + icon box ──
                 SizedBox(
                   width: 168,
                   height: 168,
@@ -189,73 +184,36 @@ class _SplashScreenState extends State<SplashScreen>
 
                 const SizedBox(height: 40),
 
-                // ── App name ──
                 FadeTransition(
                   opacity: titleFade,
                   child: SlideTransition(
                     position: titleSlide,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [Color(0xFFEEF2FF), Color(0xFF93C5FD)],
-                          ).createShader(bounds),
-                          child: const Text(
-                            'Zenviq',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 40,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.4,
-                              height: 1.0,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: const Text(
+                      'Zenviq',
+                      style: TextStyle(
+                        color: Color(0xFFEEF2FF),
+                        fontSize: 40,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.4,
+                        height: 1.0,
+                      ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
-                // ── Tagline pill ──
                 FadeTransition(
                   opacity: tagFade,
                   child: SlideTransition(
                     position: tagSlide,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF22C55E),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Professional Trading Signals',
-                            style: TextStyle(
-                              color: Color(0xFF93C5FD),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
+                    child: const Text(
+                      'Crypto Perpetual Futures Signals',
+                      style: TextStyle(
+                        color: Color(0xFF93C5FD),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.2,
                       ),
                     ),
                   ),
@@ -264,7 +222,6 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
 
-          // ── Layer 3: bottom loading indicator ──
           Positioned(
             bottom: 52,
             left: 0,
@@ -279,7 +236,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const Text(
                     'Loading signals...',
                     style: TextStyle(
-                      color: Color(0xFF475569),
+                      color: Color(0xFF8595AB),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.3,
@@ -295,10 +252,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Background: subtle grid + radial glows
-// ─────────────────────────────────────────────────────────────
-
+// Background subtle blue radial accent
 class _Background extends StatelessWidget {
   const _Background();
 
@@ -306,38 +260,13 @@ class _Background extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Subtle dot grid
-        Positioned.fill(
-          child: CustomPaint(painter: _DotGridPainter()),
-        ),
-        // Top-right blue glow
         Positioned(
           top: -140,
           right: -100,
           child: _RadialGlow(
-            color: const Color(0xFF3B82F6),
+            color: const Color(0xFF1E3A8A),
             size: 420,
-            opacity: 0.14,
-          ),
-        ),
-        // Bottom-left green glow
-        Positioned(
-          bottom: -80,
-          left: -80,
-          child: _RadialGlow(
-            color: const Color(0xFF22C55E),
-            size: 300,
-            opacity: 0.07,
-          ),
-        ),
-        // Center subtle glow
-        Positioned(
-          top: MediaQuery.of(context).size.height * 0.3,
-          left: MediaQuery.of(context).size.width * 0.2,
-          child: _RadialGlow(
-            color: const Color(0xFF6366F1),
-            size: 200,
-            opacity: 0.08,
+            opacity: 0.20,
           ),
         ),
       ],
@@ -367,32 +296,7 @@ class _RadialGlow extends StatelessWidget {
   }
 }
 
-class _DotGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF1E293B).withValues(alpha: 0.45)
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.fill;
-
-    const spacing = 36.0;
-    const dotRadius = 0.8;
-
-    for (double x = spacing; x < size.width; x += spacing) {
-      for (double y = spacing; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), dotRadius, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DotGridPainter old) => false;
-}
-
-// ─────────────────────────────────────────────────────────────
-// Spinning arc ring (CustomPainter)
-// ─────────────────────────────────────────────────────────────
-
+// Spinning arc ring
 class _ArcPainter extends CustomPainter {
   final double angle;
   final Color color;
@@ -443,10 +347,7 @@ class _ArcPainter extends CustomPainter {
   bool shouldRepaint(_ArcPainter old) => old.angle != angle;
 }
 
-// ─────────────────────────────────────────────────────────────
 // Three bouncing dots loading indicator
-// ─────────────────────────────────────────────────────────────
-
 class _BouncingDots extends StatelessWidget {
   final AnimationController controller;
 

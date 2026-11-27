@@ -1,4 +1,3 @@
-import 'screens/analytics_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +7,7 @@ import 'firebase_options.dart';
 import 'services/push_notification_service.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_colors.dart';
+import 'screens/analytics_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/disclaimer_screen.dart';
@@ -26,7 +26,11 @@ void main() async {
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey, // ignore: deprecated_member_use
   );
-  await PushNotificationService.init();
+  try {
+    await PushNotificationService.init();
+  } catch (e) {
+    debugPrint('[Main] PushNotificationService init skipped: $e');
+  }
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -46,7 +50,7 @@ class ZenviqApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      // MVP: no login required — go straight to app
+      // MVP opens directly into the main feed shell
       initialRoute: '/main',
       routes: {
         '/main': (_) => const MainShell(),
@@ -70,12 +74,12 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  static const _screens = [
-    HomeScreen(),
-    SignalsScreen(),
-    NewListingShortsScreen(),
-    AnalyticsScreen(),
-    ProfileScreen(),
+  late final List<Widget> _screens = [
+    HomeScreen(onViewAllSignals: () => setState(() => _index = 1)),
+    const SignalsScreen(),
+    const NewListingShortsScreen(),
+    const AnalyticsScreen(),
+    const ProfileScreen(),
   ];
 
   @override
@@ -109,8 +113,8 @@ class _MainShellState extends State<MainShell> {
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.bolt_outlined, color: c.t3),
-              selectedIcon: Icon(Icons.bolt_rounded, color: c.accent),
+              icon: Icon(Icons.candlestick_chart_outlined, color: c.t3),
+              selectedIcon: Icon(Icons.candlestick_chart_rounded, color: c.accent),
               label: 'Signals',
             ),
             NavigationDestination(

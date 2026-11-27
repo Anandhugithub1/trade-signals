@@ -81,9 +81,8 @@ class _NewListingShortsScreenState extends State<NewListingShortsScreen> {
                   _buildHeader(c),
                   const SizedBox(height: 12),
                   const DisclaimerBanner(
-                    message: 'Short-only signals with no proven edge over just '
-                        'shorting the broader altcoin market — see the note below. '
-                        'Never risk more than 2-3% of capital per trade.',
+                    message: 'Short-only signals with higher risk than passive '
+                        'market exposure. Never risk more than 2-3% of capital per trade.',
                   ),
                   const SizedBox(height: 12),
                   _buildStatsCard(c, stats),
@@ -150,7 +149,7 @@ class _NewListingShortsScreenState extends State<NewListingShortsScreen> {
                 const SizedBox(height: 6),
                 Text(
                   stats.closed == 0
-                      ? '—'
+                      ? '-'
                       : '${positive ? '+' : ''}${stats.avgPnlPct.toStringAsFixed(1)}%',
                   style: TextStyle(
                     color: stats.closed == 0 ? c.t2 : (positive ? c.long : c.short),
@@ -168,7 +167,7 @@ class _NewListingShortsScreenState extends State<NewListingShortsScreen> {
           const SizedBox(width: 14),
           _MiniStat(
               label: 'Win%',
-              value: stats.closed == 0 ? '—' : '${(stats.winRate * 100).toStringAsFixed(0)}%',
+              value: stats.closed == 0 ? '-' : '${(stats.winRate * 100).toStringAsFixed(0)}%',
               color: c.accent),
         ],
       ),

@@ -109,10 +109,6 @@ class _LoginScreenState extends State<LoginScreen>
                       const SizedBox(height: 24),
                       _buildLoginButton(c),
                       const SizedBox(height: 28),
-                      _buildDivider(c),
-                      const SizedBox(height: 20),
-                      _buildSocialRow(c),
-                      const SizedBox(height: 36),
                       _buildRegisterLink(c),
                       const SizedBox(height: 24),
                     ],
@@ -261,18 +257,6 @@ class _LoginScreenState extends State<LoginScreen>
                   ],
                 ),
               ),
-              TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  'Forgot password?',
-                  style: TextStyle(color: c.accent, fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ),
             ],
           ),
         ],
@@ -287,8 +271,8 @@ class _LoginScreenState extends State<LoginScreen>
       child: ElevatedButton(
         onPressed: _loading ? null : _submit,
         style: ElevatedButton.styleFrom(
-          backgroundColor: c.accent,
-          disabledBackgroundColor: c.accent.withValues(alpha: 0.6),
+          backgroundColor: c.accentFill,
+          disabledBackgroundColor: c.accentFill.withValues(alpha: 0.6),
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -307,41 +291,6 @@ class _LoginScreenState extends State<LoginScreen>
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
       ),
-    );
-  }
-
-  Widget _buildDivider(AppColors c) {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: c.border)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text('or continue with', style: TextStyle(color: c.t3, fontSize: 12)),
-        ),
-        Expanded(child: Divider(color: c.border)),
-      ],
-    );
-  }
-
-  Widget _buildSocialRow(AppColors c) {
-    return Row(
-      children: [
-        Expanded(
-          child: AuthSocialButton(
-            label: 'Google',
-            icon: Icons.g_mobiledata_rounded,
-            onTap: () {},
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: AuthSocialButton(
-            label: 'Apple',
-            icon: Icons.apple_rounded,
-            onTap: () {},
-          ),
-        ),
-      ],
     );
   }
 

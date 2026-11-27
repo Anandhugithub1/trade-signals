@@ -30,24 +30,18 @@ class SupabaseService {
     } on PostgrestException catch (e) {
       // Map common Supabase PG error codes to friendly messages
       final msg = switch (e.code) {
-        '42P01' => 'Table not found — run the Supabase setup SQL.',
-        // Undefined column: the app is newer than the database. Name the fix
-        // explicitly — this used to surface as a raw Postgres string.
-        '42703' => 'Database is missing a column the app expects — apply the '
+        '42P01' => 'Table not found. Run the Supabase setup SQL.',
+        // Undefined column: app schema is newer than database schema.
+        '42703' => 'Database is missing a column the app expects. Apply the '
             'latest schema SQL for this table.',
-        '23505' => 'Duplicate entry — this record already exists.',
-        '42501' => 'Permission denied — check Row Level Security policies.',
+        '23505' => 'Duplicate entry. This record already exists.',
+        '42501' => 'Permission denied. Check Row Level Security policies.',
         _       => e.message,
       };
       throw ServerError(msg, code: e.code);
     } on TypeError catch (e) {
-      // A cast/shape mismatch while decoding a row — e.g. the app expects a
-      // column the database doesn't have yet because a migration hasn't been
-      // applied. This is NOT a connectivity problem, and must not fall through
-      // to the string-matching below: those heuristics match substrings like
-      // "timeout" anywhere in the text, so a schema error used to render as
-      // "No Connection" and send you chasing your network instead of the DB.
-      throw DataError('Unexpected data shape — $e');
+      // Schema mismatch must stay DataError rather than matching network fallbacks.
+      throw DataError('Unexpected data shape: $e');
     } catch (e) {
       // Only treat it as a network failure when the exception TYPE says so.
       // Matching on message text alone produced false positives.

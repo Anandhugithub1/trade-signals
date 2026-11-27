@@ -8,9 +8,13 @@ import '../widgets/signal_card.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/error_view.dart';
 import '../widgets/shimmer.dart';
+import 'notification_settings_screen.dart';
+import 'signal_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onViewAllSignals;
+
+  const HomeScreen({super.key, this.onViewAllSignals});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -87,7 +91,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: SignalCard(signal: e.value, compact: true),
                         )),
                     const SizedBox(height: 12),
-                    _ViewAllBtn(),
+                    if (widget.onViewAllSignals != null)
+                      _ViewAllBtn(onPressed: widget.onViewAllSignals!),
                   ],
                   const SizedBox(height: 28),
                 ],
@@ -154,7 +159,7 @@ class _EmptyFeed extends StatelessWidget {
                     color: c.t1, fontSize: 15, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(
-              'No signals right now. The algorithm only trades\nconfirmed trends — new signals land every 4 hours.',
+              'No signals right now. Engines scan 1h and 4h candles for confirmed setups.',
               textAlign: TextAlign.center,
               style: TextStyle(color: c.t2, fontSize: 12, height: 1.5),
             ),
@@ -205,42 +210,6 @@ class _Header extends StatelessWidget {
                     letterSpacing: -0.6,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: c.longBg,
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(color: c.long.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    'FREE',
-                    style: TextStyle(
-                      color: c.long,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: c.accentBg,
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(color: c.accent.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    'FUTURES',
-                    style: TextStyle(
-                      color: c.accent,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -250,15 +219,22 @@ class _Header extends StatelessWidget {
             ),
           ],
         ),
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: c.accentBg,
-            shape: BoxShape.circle,
-            border: Border.all(color: c.accent.withValues(alpha: 0.3)),
+        Material(
+          color: c.accentBg,
+          shape: CircleBorder(
+            side: BorderSide(color: c.accent.withValues(alpha: 0.3)),
           ),
-          child: Icon(Icons.notifications_none_rounded, color: c.accent, size: 20),
+          child: IconButton(
+            tooltip: 'Notification settings',
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Icon(Icons.notifications_none_rounded, color: c.accent, size: 21),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const NotificationSettingsScreen(),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -283,30 +259,22 @@ class _HeroPerformanceCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E3A8A), Color(0xFF1D4ED8), Color(0xFF2563EB)],
+          colors: [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)],
           stops: [0.0, 0.5, 1.0],
         ),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2563EB).withValues(alpha: 0.4),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Card header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              const Text(
                 'PERFORMANCE',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: Color(0xFFDBEAFE),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.0,
@@ -318,10 +286,10 @@ class _HeroPerformanceCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: const Text(
                   '1 Year',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -331,12 +299,7 @@ class _HeroPerformanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Big profit figure (realized R) — the metric that actually says
-          // whether the strategy makes money. Win rate alone is misleading
-          // for an asymmetric R:R engine: a 35-40% win rate can still be
-          // strongly profitable if winners are sized several R larger than
-          // losers, so it's demoted to a small secondary chip below instead
-          // of driving a "Weak/Moderate/Strong" verdict on its own.
+          // Display realized R rather than win rate alone for asymmetric R:R strategies.
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -357,10 +320,10 @@ class _HeroPerformanceCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Profit (R)',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: Colors.white,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -370,14 +333,14 @@ class _HeroPerformanceCard extends StatelessWidget {
                       children: [
                         Icon(
                           positive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: const Color(0xFFDBEAFE),
                           size: 14,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           '${(winPct * 100).toStringAsFixed(0)}% win rate',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.55),
+                          style: const TextStyle(
+                            color: Color(0xFFDBEAFE),
                             fontSize: 12,
                           ),
                         ),
@@ -452,7 +415,7 @@ class _HeroStat extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+            style: const TextStyle(color: Color(0xFFDBEAFE), fontSize: 11),
           ),
         ],
       ),
@@ -699,7 +662,7 @@ class _EngineComparisonCard extends StatelessWidget {
               Expanded(
                 child: _EngineStatBlock(
                   label: 'Algo 4 (1:2.1)',
-                  color: const Color(0xFFA855F7),
+                  color: c.algo4,
                   stats: algo4,
                 ),
               ),
@@ -727,11 +690,11 @@ class _EngineStatBlock extends StatelessWidget {
     final c = context.colors;
     final pf = stats.profitFactor;
     final pfLabel = stats.closed == 0
-        ? '—'
+        ? '-'
         : pf.isInfinite
-            ? '∞'
+            ? 'inf'
             : pf.toStringAsFixed(2);
-    final wrLabel = stats.closed == 0 ? '—' : '${(stats.winRate * 100).toStringAsFixed(0)}%';
+    final wrLabel = stats.closed == 0 ? '-' : '${(stats.winRate * 100).toStringAsFixed(0)}%';
     final positive = stats.totalR >= 0;
 
     return Column(
@@ -802,14 +765,22 @@ class _FeaturedCard extends StatelessWidget {
     final color = isLong ? c.long : c.short;
     final label = isLong ? 'LONG' : 'SHORT';
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: c.card,
+    return Material(
+      color: c.card,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => SignalDetailScreen(signal: signal)),
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.border),
-      ),
-      child: Column(
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: c.border),
+          ),
+          child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -886,6 +857,8 @@ class _FeaturedCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+        ),
       ),
     );
   }
@@ -967,15 +940,19 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _ViewAllBtn extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _ViewAllBtn({required this.onPressed});
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: c.accent,
+          backgroundColor: c.accentFill,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 15),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

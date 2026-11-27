@@ -270,7 +270,7 @@ class _ResultOrConfidence extends StatelessWidget {
           label: 'WAITING', icon: Icons.hourglass_empty_rounded, color: c.t2);
     }
     return _ResultBadge(
-        label: 'ACTIVE', icon: Icons.bolt_rounded, color: c.gold);
+        label: 'ACTIVE', icon: Icons.show_chart_rounded, color: c.gold);
   }
 }
 
@@ -329,7 +329,7 @@ class _EngineChip extends StatelessWidget {
     } else if (signal.isAlgo3) {
       color = c.gold;
     } else if (signal.isAlgo4) {
-      color = const Color(0xFFA855F7);
+      color = c.algo4;
     } else {
       color = c.t3;
     }

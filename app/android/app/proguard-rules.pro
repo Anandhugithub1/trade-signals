@@ -21,7 +21,10 @@
 -keep class kotlinx.coroutines.** { *; }
 -dontwarn kotlinx.coroutines.**
 
-# Keep JSON serialisation models
+# Keep JSON serialisation models and plugin reflection targets
+-keep class com.dexterous.** { *; }
+-keep class dev.fluttercommunity.** { *; }
+-keep class com.llfbandit.app_links.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*
 -keepclassmembers class * {

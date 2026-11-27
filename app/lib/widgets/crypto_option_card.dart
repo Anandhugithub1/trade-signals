@@ -141,7 +141,7 @@ class CryptoOptionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'This contract expires before the trade is due to '
-                        'close — it can expire worthless even if the call is '
+                        'close; it can expire worthless even if the call is '
                         'right. Pick a later expiry on Deribit.',
                         style: TextStyle(color: c.short, fontSize: 10.5),
                       ),

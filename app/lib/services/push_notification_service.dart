@@ -68,8 +68,6 @@ class PushNotificationService {
     } catch (_) {}
   }
 
-  // ── private ────────────────────────────────────────────────────────────────
-
   static Future<void> _registerToken() async {
     final token = await _fcm.getToken();
     if (token != null) await _saveToken(token);

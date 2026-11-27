@@ -271,7 +271,7 @@ class _CryptoOptionsScreenState extends State<CryptoOptionsScreen> {
             : Icons.search_off_rounded,
         title: _signals.isEmpty ? 'No option signals yet' : 'No matches',
         subtitle: _signals.isEmpty
-            ? 'BTC/ETH CALL/PUT signals appear here as the trend-strength setup fires — checked hourly, 24/7.'
+            ? 'BTC/ETH CALL/PUT signals appear here when the trend-strength setup triggers.'
             : 'Try adjusting your filters.',
       );
     }

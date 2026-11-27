@@ -34,7 +34,7 @@ class NotificationService {
   Future<void> showSignalNotification(TradeSignal signal) async {
     if (!_ready) return;
     final isLong = signal.direction == SignalDirection.long;
-    final dirLabel = isLong ? 'LONG  📈' : 'SHORT  📉';
+    final dirLabel = isLong ? 'LONG' : 'SHORT';
     final entry = '\$${signal.entry.toStringAsFixed(2)}';
 
     await _plugin.show(

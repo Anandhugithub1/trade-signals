@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/signal.dart';
 import '../services/supabase_service.dart';
@@ -29,11 +30,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _signalsFuture = SupabaseService.fetchSignals();
   }
 
+  String _safeEmail() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.email ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c    = context.colors;
-    final user = Supabase.instance.client.auth.currentUser;
-    final email   = user?.email ?? '';
+    final c       = context.colors;
+    final email   = _safeEmail();
     final initial = email.isNotEmpty ? email[0].toUpperCase() : 'T';
 
     return Scaffold(
@@ -78,7 +86,15 @@ class _TopBar extends StatelessWidget {
         Text('Profile',
             style: TextStyle(
                 color: c.t1, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-        Icon(Icons.settings_outlined, color: c.t2, size: 22),
+        IconButton(
+          tooltip: 'Notification settings',
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          icon: Icon(Icons.settings_outlined, color: c.t2, size: 22),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
+          ),
+        ),
       ],
     );
   }
@@ -159,38 +175,19 @@ class _FreePlanCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: c.accent.withValues(alpha: 0.25)),
             ),
-            child: Icon(Icons.rocket_launch_rounded, color: c.accent, size: 20),
+            child: Icon(Icons.verified_user_outlined, color: c.accent, size: 20),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text('Free Plan',
-                        style: TextStyle(
-                            color: c.t1, fontSize: 15, fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                          color: c.accentBg, borderRadius: BorderRadius.circular(4)),
-                      child: Text('ACTIVE',
-                          style: TextStyle(
-                              color: c.accent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8)),
-                    ),
-                  ],
-                ),
+                Text('Open MVP Access',
+                    style: TextStyle(
+                        color: c.t1, fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text('All signals free during MVP launch',
+                Text('All four signal engines and analytics unlocked',
                     style: TextStyle(color: c.t2, fontSize: 12)),
-                const SizedBox(height: 6),
-                Text('Full access · No credit card required',
-                    style: TextStyle(color: c.t3, fontSize: 11)),
               ],
             ),
           ),
@@ -264,7 +261,7 @@ class _StatsCard extends StatelessWidget {
                   style: TextStyle(color: c.t3, fontSize: 11)),
             ] else ...[
               const SizedBox(height: 10),
-              Text('No closed signals yet — check back after signals resolve.',
+              Text('No closed signals yet. Check back after signals resolve.',
                   style: TextStyle(color: c.t3, fontSize: 12)),
             ],
           ],
@@ -309,17 +306,112 @@ class _VDivider extends StatelessWidget {
   }
 }
 
-class _MenuCard extends StatelessWidget {
+class _MenuCard extends StatefulWidget {
   const _MenuCard();
+
+  @override
+  State<_MenuCard> createState() => _MenuCardState();
+}
+
+class _MenuCardState extends State<_MenuCard> {
+  String _versionLabel = 'Zenviq v1.1.0';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (mounted) {
+        setState(() => _versionLabel = 'Zenviq v${info.version} (${info.buildNumber})');
+      }
+    } catch (_) {}
+  }
+
+  void _showGuideDialog(BuildContext context) {
+    final c = context.colors;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: c.card,
+        title: Text('Signal Guide', style: TextStyle(color: c.t1)),
+        content: Text(
+          'Algo 1 (1:3) trades 4h Donchian breakouts.\n'
+          'Algo 2 (1:2) trades 4h sideways range reversals.\n'
+          'Algo 3 (1:2) trades 4h bearish trend shorts.\n'
+          'Algo 4 (1:2.14) trades 1h squeeze breakouts on top 10 pairs.\n\n'
+          'Risk 2-3% max per trade and wait for limit fills when marked Waiting.',
+          style: TextStyle(color: c.t2, fontSize: 13, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Close', style: TextStyle(color: c.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAboutDialog(BuildContext context) {
+    final c = context.colors;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: c.card,
+        title: Text('About Zenviq', style: TextStyle(color: c.t1)),
+        content: Text(
+          '$_versionLabel\n\n'
+          'Automated perpetual futures research signals and analytics. '
+          'Not financial advice.',
+          style: TextStyle(color: c.t2, fontSize: 13, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Close', style: TextStyle(color: c.accent)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final items = [
-      (Icons.notifications_outlined,  'Notifications',   'Push alerts for new signals',  c.accent, 'notifications'),
-      (Icons.warning_amber_rounded,   'Risk Disclaimer', 'Read before trading',           const Color(0xFFF59E0B), '/disclaimer/info'),
-      (Icons.help_outline_rounded,    'Help & Support',  'FAQs and feedback',             c.long, null),
-      (Icons.info_outline_rounded,    'About',           'Zenviq v1.0.0 · MVP',       c.t2, null),
+      (
+        Icons.notifications_outlined,
+        'Notifications',
+        'Push alerts for new signals',
+        c.accent,
+        () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const NotificationSettingsScreen())),
+      ),
+      (
+        Icons.warning_amber_rounded,
+        'Risk Disclaimer',
+        'Read before trading',
+        c.gold,
+        () => Navigator.of(context).pushNamed('/disclaimer/info'),
+      ),
+      (
+        Icons.menu_book_outlined,
+        'Signal Guide',
+        'How the 4 engines and R multiples work',
+        c.long,
+        () => _showGuideDialog(context),
+      ),
+      (
+        Icons.info_outline_rounded,
+        'About',
+        _versionLabel,
+        c.t2,
+        () => _showAboutDialog(context),
+      ),
     ];
 
     return Container(
@@ -330,19 +422,11 @@ class _MenuCard extends StatelessWidget {
       ),
       child: Column(
         children: items.asMap().entries.map((e) {
-          final (icon, label, sub, color, route) = e.value;
+          final (icon, label, sub, color, onTap) = e.value;
           final isLast = e.key == items.length - 1;
           return Column(
             children: [
-              _MenuRow(
-                icon: icon, label: label, sub: sub, color: color,
-                onTap: route == 'notifications'
-                    ? () => Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => const NotificationSettingsScreen()))
-                    : route != null
-                        ? () => Navigator.of(context).pushNamed(route)
-                        : null,
-              ),
+              _MenuRow(icon: icon, label: label, sub: sub, color: color, onTap: onTap),
               if (!isLast) Divider(height: 1, color: c.border, indent: 58),
             ],
           );

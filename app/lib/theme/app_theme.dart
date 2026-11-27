@@ -6,14 +6,16 @@ class AppTheme {
   static ThemeData get dark => _build(
         brightness: Brightness.dark,
         colors: AppColors.dark,
-        primary: const Color(0xFF3B82F6),
+        primary: AppColors.dark.accent,
+        buttonPrimary: AppColors.dark.accentFill,
         surfaceColor: const Color(0xFF111827),
       );
 
   static ThemeData get light => _build(
         brightness: Brightness.light,
         colors: AppColors.light,
-        primary: const Color(0xFF2563EB),
+        primary: AppColors.light.accent,
+        buttonPrimary: AppColors.light.accentFill,
         surfaceColor: const Color(0xFFFFFFFF),
       );
 
@@ -21,6 +23,7 @@ class AppTheme {
     required Brightness brightness,
     required AppColors colors,
     required Color primary,
+    required Color buttonPrimary,
     required Color surfaceColor,
   }) {
     final isLight = brightness == Brightness.light;
@@ -96,8 +99,9 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: primary,
+          backgroundColor: buttonPrimary,
           foregroundColor: Colors.white,
+          minimumSize: const Size(44, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           padding: const EdgeInsets.symmetric(vertical: 14),
           textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700),
@@ -106,6 +110,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.t2,
+          minimumSize: const Size(44, 44),
           side: BorderSide(color: colors.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           padding: const EdgeInsets.symmetric(vertical: 14),

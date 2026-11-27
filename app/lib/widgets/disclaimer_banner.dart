@@ -10,21 +10,18 @@ class DisclaimerBanner extends StatelessWidget {
   const DisclaimerBanner({super.key, this.message = cryptoMessage});
 
   static const cryptoMessage =
-      'Crypto is highly volatile. Never risk more than 2–3% of capital '
+      'Crypto is highly volatile. Never risk more than 2-3% of capital '
       'per trade. Signals are not financial advice.';
 
   static const stocksMessage =
-      'Swing trades held days to weeks — overnight and earnings gaps can '
-      'skip your stop. Never risk more than 2–3% of capital per trade. '
+      'Swing trades held days to weeks; overnight and earnings gaps can '
+      'skip your stop. Never risk more than 2-3% of capital per trade. '
       'Signals are not financial advice.';
 
   static const optionsMessage =
-      'Options can expire worthless — you can lose the entire premium. '
-      'Never risk more than 2–3% of capital per trade. Signals are not '
+      'Options can expire worthless; you can lose the entire premium. '
+      'Never risk more than 2-3% of capital per trade. Signals are not '
       'financial advice.';
-
-  static const _amber = Color(0xFFF59E0B);
-  static const _amberBg = Color(0xFF2A1F0A);
 
   @override
   Widget build(BuildContext context) {
@@ -32,37 +29,35 @@ class DisclaimerBanner extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: _amberBg,
+        color: c.goldBg,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: _amber.withValues(alpha: 0.35)),
+        border: Border.all(color: c.gold.withValues(alpha: 0.35)),
       ),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Left accent bar
             Container(
               width: 4,
-              decoration: const BoxDecoration(
-                color: _amber,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: c.gold,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(13),
                   bottomLeft: Radius.circular(13),
                 ),
               ),
             ),
-            // Content
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 1),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
                       child: Icon(
                         Icons.warning_amber_rounded,
-                        color: _amber,
+                        color: c.gold,
                         size: 16,
                       ),
                     ),
@@ -71,23 +66,30 @@ class DisclaimerBanner extends StatelessWidget {
                       child: Text(
                         message,
                         style: TextStyle(
-                          color: c.t2,
+                          color: c.t1,
                           fontSize: 12,
                           height: 1.5,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
+                    const SizedBox(width: 4),
+                    InkWell(
                       onTap: () => Navigator.of(context).pushNamed('/disclaimer/info'),
-                      child: const Padding(
-                        padding: EdgeInsets.only(top: 1),
-                        child: Text(
-                          'Read more',
-                          style: TextStyle(
-                            color: _amber,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                      borderRadius: BorderRadius.circular(8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Text(
+                              'Read more',
+                              style: TextStyle(
+                                color: c.gold,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ),

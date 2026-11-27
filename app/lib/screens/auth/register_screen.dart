@@ -155,10 +155,6 @@ class _RegisterScreenState extends State<RegisterScreen>
                       const SizedBox(height: 24),
                       _buildRegisterButton(c),
                       const SizedBox(height: 28),
-                      _buildDivider(c),
-                      const SizedBox(height: 20),
-                      _buildSocialRow(c),
-                      const SizedBox(height: 32),
                       _buildLoginLink(c),
                       const SizedBox(height: 24),
                     ],
@@ -398,33 +394,6 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
-  Widget _buildDivider(AppColors c) {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: c.border)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text('or sign up with', style: TextStyle(color: c.t3, fontSize: 12)),
-        ),
-        Expanded(child: Divider(color: c.border)),
-      ],
-    );
-  }
-
-  Widget _buildSocialRow(AppColors c) {
-    return Row(
-      children: [
-        Expanded(
-          child: AuthSocialButton(label: 'Google', icon: Icons.g_mobiledata_rounded, onTap: () {}),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: AuthSocialButton(label: 'Apple', icon: Icons.apple_rounded, onTap: () {}),
-        ),
-      ],
-    );
-  }
-
   Widget _buildLoginLink(AppColors c) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -446,9 +415,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 }
 
-// ─────────────────────────────────────────────────────
 // Password strength bar
-// ─────────────────────────────────────────────────────
 
 enum _PasswordStrength { empty, weak, fair, good, strong }
 

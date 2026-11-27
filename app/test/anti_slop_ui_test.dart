@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zenviq/models/signal.dart';
+import 'package:zenviq/screens/disclaimer_screen.dart';
+import 'package:zenviq/screens/signal_detail_screen.dart';
+import 'package:zenviq/theme/app_colors.dart';
+import 'package:zenviq/theme/app_theme.dart';
+import 'package:zenviq/widgets/disclaimer_banner.dart';
+
+TradeSignal _samplePending() => TradeSignal(
+      id: 'sig-1',
+      pair: 'SOLUSDT',
+      direction: SignalDirection.long,
+      entry: 185.5,
+      stopLoss: 179.0,
+      takeProfit: 198.5,
+      confidence: 80,
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      expiresAt: DateTime.now().add(const Duration(days: 3)),
+      strategy: 'algo4',
+    );
+
+void main() {
+  for (final entry in [('dark', () => AppTheme.dark), ('light', () => AppTheme.light)]) {
+    final (modeName, themeBuilder) = entry;
+    testWidgets('DisclaimerBanner renders cleanly in $modeName theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themeBuilder(),
+          home: const Scaffold(body: DisclaimerBanner()),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Read more'), findsOneWidget);
+    });
+
+    testWidgets('SignalDetailScreen renders working actions in $modeName theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themeBuilder(),
+          home: SignalDetailScreen(signal: _samplePending()),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy Trade Levels'), findsOneWidget);
+      expect(find.text('Alert Preferences'), findsOneWidget);
+
+      await tester.tap(find.text('Copy Trade Levels'));
+      await tester.pump();
+      expect(find.text('Signal levels copied to clipboard'), findsOneWidget);
+    });
+
+    testWidgets('DisclaimerScreen renders cleanly in $modeName theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themeBuilder(),
+          home: const DisclaimerScreen(isOnboarding: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('I Understand, Trade Responsibly'), findsOneWidget);
+    });
+  }
+
+  test('AppColors algo4 and accentFill tokens stay distinct', () {
+    expect(AppColors.dark.algo4, isNot(AppColors.light.algo4));
+    expect(AppColors.dark.accentFill, const Color(0xFF2563EB));
+  });
+}

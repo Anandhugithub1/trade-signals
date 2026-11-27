@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/signal.dart';
 import '../theme/app_colors.dart';
 import '../widgets/signal_card.dart' show fmtPrice, timeAgo;
+import 'notification_settings_screen.dart';
 
 class SignalDetailScreen extends StatelessWidget {
   final TradeSignal signal;
@@ -24,24 +26,29 @@ class SignalDetailScreen extends StatelessWidget {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: c.t1, size: 18),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          children: [
-            Text(signal.pair,
-                style: TextStyle(
-                    color: c.t1, fontWeight: FontWeight.w800, fontSize: 18)),
-            const SizedBox(width: 6),
-            _Badge(label: 'PERP', color: c.accent),
-            const SizedBox(width: 6),
-            _Badge(
-                label: signal.strategyLabel,
-                color: signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? const Color(0xFFA855F7) : c.t3),
-            const SizedBox(width: 6),
-            _Badge(label: dirLabel, color: dirColor),
-            if (!signal.isPending) ...[
+        titleSpacing: 0,
+        title: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(right: 16),
+          child: Row(
+            children: [
+              Text(signal.pair,
+                  style: TextStyle(
+                      color: c.t1, fontWeight: FontWeight.w800, fontSize: 18)),
               const SizedBox(width: 6),
-              _ResultBadge(signal: signal),
+              _Badge(label: 'PERP', color: c.accent),
+              const SizedBox(width: 6),
+              _Badge(
+                  label: signal.strategyLabel,
+                  color: signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? c.algo4 : c.t3),
+              const SizedBox(width: 6),
+              _Badge(label: dirLabel, color: dirColor),
+              if (!signal.isPending) ...[
+                const SizedBox(width: 6),
+                _ResultBadge(signal: signal),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       body: ListView(
@@ -57,22 +64,37 @@ class SignalDetailScreen extends StatelessWidget {
           _RRCard(signal: signal),
           const SizedBox(height: 24),
 
-          // Only show action buttons for active signals
+          // Action buttons for active signals
           if (signal.isPending) ...[
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  final text = '${signal.pair} $dirLabel (${signal.strategyLabel})\n'
+                      'Entry: ${fmtPrice(signal.entry)}\n'
+                      'Stop: ${fmtPrice(signal.stopLoss)}\n'
+                      'Target: ${fmtPrice(signal.takeProfit)} (${signal.rrLabel})';
+                  Clipboard.setData(ClipboardData(text: text));
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      const SnackBar(
+                        content: Text('Signal levels copied to clipboard'),
+                        behavior: SnackBarBehavior.floating,
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: c.accent,
+                  backgroundColor: c.accentFill,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
                 ),
-                icon: const Icon(Icons.notifications_active_outlined, size: 18),
-                label: const Text('Set Price Alert',
+                icon: const Icon(Icons.copy_rounded, size: 18),
+                label: const Text('Copy Trade Levels',
                     style:
                         TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
@@ -81,16 +103,21 @@ class SignalDetailScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () {},
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationSettingsScreen(),
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: c.t2,
+                  foregroundColor: c.t1,
                   side: BorderSide(color: c.border),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.bookmark_border_rounded, size: 18),
-                label: const Text('Save Signal',
+                icon: const Icon(Icons.notifications_none_rounded, size: 18),
+                label: const Text('Alert Preferences',
                     style:
                         TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               ),
@@ -215,7 +242,7 @@ class _ResultBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isWin ? 'Signal Closed — Win' : 'Signal Closed — Loss',
+                Text(isWin ? 'Signal Closed: Win' : 'Signal Closed: Loss',
                     style: TextStyle(
                         color: color, fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
@@ -313,17 +340,17 @@ class _PriceLevelsCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: (signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? const Color(0xFFA855F7) : c.t3)
+                          color: (signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? c.algo4 : c.t3)
                               .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                              color: (signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? const Color(0xFFA855F7) : c.t3)
+                              color: (signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? c.algo4 : c.t3)
                                   .withValues(alpha: 0.4)),
                         ),
                         child: Text(
                           signal.strategyFullName,
                           style: TextStyle(
-                            color: signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? const Color(0xFFA855F7) : c.t2,
+                            color: signal.isAlgo1 ? c.long : signal.isAlgo2 ? c.accent : signal.isAlgo3 ? c.gold : signal.isAlgo4 ? c.algo4 : c.t2,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.3,
@@ -463,12 +490,14 @@ class _RRCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Text('Risk / Reward',
                   style: TextStyle(color: c.t1, fontSize: 15, fontWeight: FontWeight.w700)),
-              // Quality badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -485,7 +514,7 @@ class _RRCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(signal.rrQuality,
                         style: TextStyle(
-                            color: rrColor.withValues(alpha: 0.75),
+                            color: rrColor,
                             fontSize: 11,
                             fontWeight: FontWeight.w600)),
                   ],
@@ -499,14 +528,14 @@ class _RRCard extends StatelessWidget {
               _RRItem(label: 'Risk \$', value: fmtPrice(risk), color: c.short),
               Container(
                   width: 1, height: 36, color: c.border,
-                  margin: const EdgeInsets.symmetric(horizontal: 16)),
+                  margin: const EdgeInsets.symmetric(horizontal: 10)),
               _RRItem(label: 'Reward \$', value: fmtPrice(reward), color: c.long),
               Container(
                   width: 1, height: 36, color: c.border,
-                  margin: const EdgeInsets.symmetric(horizontal: 16)),
+                  margin: const EdgeInsets.symmetric(horizontal: 10)),
               _RRItem(
                   label: 'Multiple',
-                  value: '×${rr.toStringAsFixed(2)}',
+                  value: 'x${rr.toStringAsFixed(2)}',
                   color: rrColor),
             ],
           ),

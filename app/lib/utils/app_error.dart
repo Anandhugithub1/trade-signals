@@ -33,14 +33,14 @@ class DataError extends AppError {
 
 /// Returns a short user-friendly label for any error.
 String friendlyError(Object e) {
-  if (e is NetworkError) return 'No connection — check your internet.';
-  if (e is AuthError)    return 'Session expired — restart the app.';
-  if (e is ServerError)  return 'Server error — please try again.';
+  if (e is NetworkError) return 'No connection. Check your internet.';
+  if (e is AuthError)    return 'Session expired. Restart the app.';
+  if (e is ServerError)  return 'Server error. Please try again.';
   if (e is DataError)    return 'Unexpected data received.';
   if (e is AppError)     return e.message;
   final s = e.toString().toLowerCase();
   if (s.contains('socket') || s.contains('network') || s.contains('host lookup')) {
-    return 'No connection — check your internet.';
+    return 'No connection. Check your internet.';
   }
   return 'Something went wrong. Try again.';
 }
