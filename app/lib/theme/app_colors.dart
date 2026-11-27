@@ -85,16 +85,16 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Soft purple tint backing Algo 4 icon/badges.
   Color get algo4Bg => isDark ? const Color(0xFF1E1033) : const Color(0xFFF3E8FF);
 
-  /// Cinema Dark subtle obsidian-indigo gradient for hero performance cards.
+  /// Cinema Dark subtle obsidian surface tint for hero performance cards.
   List<Color> get heroGradient => isDark
-      ? const [Color(0xFF131526), Color(0xFF0A0A0F)]
-      : const [Color(0xFF1E1B4B), Color(0xFF312E81)];
+      ? const [Color(0xFF11121A), Color(0xFF0A0A0E)]
+      : const [Color(0xFF181A28), Color(0xFF232642)];
 
   Color get heroBorder => isDark
-      ? const Color(0xFF4F46E5).withValues(alpha: 0.45)
-      : const Color(0xFF4338CA).withValues(alpha: 0.65);
+      ? const Color(0xFF2B2E40)
+      : const Color(0xFF373A58);
 
-  Color get heroLabel => const Color(0xFFC7D2FE);
+  Color get heroLabel => isDark ? const Color(0xFF9EA4B8) : const Color(0xFFC7D2FE);
 
   Color get heroProfit => isDark ? const Color(0xFF4ADE80) : const Color(0xFF86EFAC);
 

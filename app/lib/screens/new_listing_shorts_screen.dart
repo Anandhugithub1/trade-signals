@@ -81,8 +81,7 @@ class _NewListingShortsScreenState extends State<NewListingShortsScreen> {
                   _buildHeader(c),
                   const SizedBox(height: 12),
                   const DisclaimerBanner(
-                    message: 'Short-only signals with higher risk than passive '
-                        'market exposure. Never risk more than 2-3% of capital per trade.',
+                    message: 'Short-only · Max 2-3% risk/trade · Not financial advice',
                   ),
                   const SizedBox(height: 12),
                   _buildStatsCard(c, stats),

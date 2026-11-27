@@ -132,20 +132,20 @@ class _SignalsScreenState extends State<SignalsScreen> {
 
   Widget _buildSearch(AppColors c) {
     return Container(
-      height: 46,
+      height: 42,
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: c.border),
       ),
       child: TextField(
         controller: _ctrl,
         onChanged: (v) => setState(() => _search = v),
-        style: TextStyle(color: c.t1, fontSize: 14),
+        style: TextStyle(color: c.t1, fontSize: 13.5),
         decoration: InputDecoration(
           hintText: 'Search pair...',
-          hintStyle: TextStyle(color: c.t3, fontSize: 14),
-          prefixIcon: Icon(Icons.search, color: c.t3, size: 18),
+          hintStyle: TextStyle(color: c.t3, fontSize: 13.5),
+          prefixIcon: Icon(Icons.search, color: c.t3, size: 17),
           suffixIcon: _search.isNotEmpty
               ? GestureDetector(
                   onTap: () => setState(() {
@@ -156,7 +156,7 @@ class _SignalsScreenState extends State<SignalsScreen> {
                 )
               : null,
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
         ),
       ),
     );

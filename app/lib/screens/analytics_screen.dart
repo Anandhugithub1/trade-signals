@@ -173,14 +173,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ],
         ),
         Material(
-          color: c.accentBg,
-          shape: CircleBorder(
-            side: BorderSide(color: c.accent.withValues(alpha: 0.3)),
+          color: c.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(color: c.border),
           ),
           child: IconButton(
             tooltip: 'Refresh analytics',
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: Icon(Icons.refresh_rounded, color: c.accent, size: 20),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            icon: Icon(Icons.refresh_rounded, color: c.t2, size: 19),
             onPressed: () {
               HapticFeedback.selectionClick();
               setState(_load);
@@ -478,9 +479,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 dollarStr,
                 style: TextStyle(
                   color: isPos ? c.heroProfit : c.heroLoss,
-                  fontSize: 44,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1.5,
+                  fontSize: 38,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
                   height: 1.0,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -514,32 +515,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-
-          // Win Rate Indicator Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Stack(
-              children: [
-                Container(
-                  height: 6,
-                  width: double.infinity,
-                  color: Colors.white.withValues(alpha: 0.14),
-                ),
-                FractionallySizedBox(
-                  widthFactor: winPct.clamp(0.0, 1.0),
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: c.heroProfit,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          const SizedBox(height: 12),
 
           // 4 Stats Columns
           Row(
@@ -1104,9 +1082,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 dollarStr,
                 style: TextStyle(
                   color: isPos ? c.heroProfit : c.heroLoss,
-                  fontSize: 44,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1.5,
+                  fontSize: 38,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
                   height: 1.0,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -1140,32 +1118,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-
-          // Win Rate Indicator Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: Stack(
-              children: [
-                Container(
-                  height: 6,
-                  width: double.infinity,
-                  color: Colors.white.withValues(alpha: 0.14),
-                ),
-                FractionallySizedBox(
-                  widthFactor: winRate.clamp(0.0, 1.0),
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: c.heroProfit,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+          const SizedBox(height: 12),
 
           // 4 Stats Columns
           Row(
