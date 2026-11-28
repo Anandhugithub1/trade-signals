@@ -107,7 +107,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: c.surface,
-          border: Border(top: BorderSide(color: c.border, width: 0.8)),
+          border: Border(top: BorderSide(color: c.border, width: 0.5)),
         ),
         child: NavigationBar(
           selectedIndex: _index,
@@ -119,36 +119,33 @@ class _MainShellState extends State<MainShell> {
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           indicatorColor: c.accent.withValues(alpha: 0.15),
-          indicatorShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
           elevation: 0,
-          height: 60,
+          height: 66,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: c.t3, size: 21),
-              selectedIcon: Icon(Icons.home_rounded, color: c.accent, size: 21),
+              icon: Icon(Icons.home_outlined, color: c.t3),
+              selectedIcon: Icon(Icons.home_rounded, color: c.accent),
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.candlestick_chart_outlined, color: c.t3, size: 21),
-              selectedIcon: Icon(Icons.candlestick_chart_rounded, color: c.accent, size: 21),
+              icon: Icon(Icons.candlestick_chart_outlined, color: c.t3),
+              selectedIcon: Icon(Icons.candlestick_chart_rounded, color: c.accent),
               label: 'Signals',
             ),
             NavigationDestination(
-              icon: Icon(Icons.trending_down_outlined, color: c.t3, size: 21),
-              selectedIcon: Icon(Icons.trending_down_rounded, color: c.accent, size: 21),
+              icon: Icon(Icons.trending_down_outlined, color: c.t3),
+              selectedIcon: Icon(Icons.trending_down_rounded, color: c.accent),
               label: 'Shorts',
             ),
             NavigationDestination(
-              icon: Icon(Icons.insights_outlined, color: c.t3, size: 21),
-              selectedIcon: Icon(Icons.insights_rounded, color: c.accent, size: 21),
+              icon: Icon(Icons.insights_outlined, color: c.t3),
+              selectedIcon: Icon(Icons.insights_rounded, color: c.accent),
               label: 'Analytics',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded, color: c.t3, size: 21),
-              selectedIcon: Icon(Icons.person_rounded, color: c.accent, size: 21),
+              icon: Icon(Icons.person_outline_rounded, color: c.t3),
+              selectedIcon: Icon(Icons.person_rounded, color: c.accent),
               label: 'Profile',
             ),
           ],

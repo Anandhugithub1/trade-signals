@@ -36,7 +36,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color t2;
   final Color t3;
 
-  // Original dark theme palette tuned for WCAG AA contrast on dark surfaces.
+  // Dark theme palette tuned for WCAG AA contrast on dark surfaces.
   static const dark = AppColors(
     bg: Color(0xFF0A0F1A),
     surface: Color(0xFF111827),
@@ -55,7 +55,7 @@ class AppColors extends ThemeExtension<AppColors> {
     t3: Color(0xFF8595AB),
   );
 
-  // Original light theme palette tuned for WCAG AA contrast on white surfaces.
+  // Light theme palette tuned for WCAG AA contrast on white surfaces.
   static const light = AppColors(
     bg: Color(0xFFF5F7FA),
     surface: Color(0xFFFFFFFF),
@@ -84,18 +84,6 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Soft purple tint backing Algo 4 icon/badges.
   Color get algo4Bg => isDark ? const Color(0xFF1E1033) : const Color(0xFFF3E8FF);
-
-  /// Original 3-stop deep blue gradient for hero performance cards.
-  List<Color> get heroGradient =>
-      const [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)];
-
-  Color get heroBorder => Colors.transparent;
-
-  Color get heroLabel => const Color(0xFFDBEAFE);
-
-  Color get heroProfit => const Color(0xFF4ADE80);
-
-  Color get heroLoss => const Color(0xFFFCA5A5);
 
   @override
   AppColors copyWith({

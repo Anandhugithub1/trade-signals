@@ -173,15 +173,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ],
         ),
         Material(
-          color: c.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: c.border),
+          color: c.accentBg,
+          shape: CircleBorder(
+            side: BorderSide(color: c.accent.withValues(alpha: 0.3)),
           ),
           child: IconButton(
             tooltip: 'Refresh analytics',
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: Icon(Icons.refresh_rounded, color: c.t2, size: 19),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Icon(Icons.refresh_rounded, color: c.accent, size: 20),
             onPressed: () {
               HapticFeedback.selectionClick();
               setState(_load);
@@ -424,13 +423,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: c.heroGradient,
+          colors: [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)],
+          stops: [0.0, 0.5, 1.0],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.heroBorder),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,12 +437,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              const Flexible(
                 child: Text(
                   'PROJECTED RETURN (1 YEAR)',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: c.heroLabel,
+                    color: Color(0xFFDBEAFE),
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -454,9 +453,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
                 child: Text(
                   'Based on \$${_capital.toStringAsFixed(0)} / trade',
@@ -478,12 +476,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Text(
                 dollarStr,
                 style: TextStyle(
-                  color: isPos ? c.heroProfit : c.heroLoss,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.2,
+                  color: isPos
+                      ? const Color(0xFF86EFAC)
+                      : const Color(0xFFFCA5A5),
+                  fontSize: 44,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.5,
                   height: 1.0,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(width: 10),
@@ -504,8 +503,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     const SizedBox(height: 1),
                     Text(
                       '$rStr realized',
-                      style: TextStyle(
-                        color: c.heroLabel,
+                      style: const TextStyle(
+                        color: Color(0xFFDBEAFE),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
@@ -515,36 +514,55 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+
+          // Win Rate Indicator Bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Stack(
+              children: [
+                Container(
+                  height: 6,
+                  width: double.infinity,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
+                FractionallySizedBox(
+                  widthFactor: winPct.clamp(0.0, 1.0),
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
 
           // 4 Stats Columns
           Row(
             children: [
               _heroStat(
-                c: c,
                 value: '${(winPct * 100).toStringAsFixed(0)}%',
                 label: 'Win Rate',
-                color: c.heroProfit,
+                color: const Color(0xFF86EFAC),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value: '${stats.wins}',
                 label: 'Won',
-                color: c.heroProfit,
+                color: const Color(0xFF86EFAC),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value: '${stats.losses}',
                 label: 'Lost',
-                color: c.heroLoss,
+                color: const Color(0xFFFCA5A5),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value: stats.profitFactor == double.infinity
                     ? '∞'
                     : stats.profitFactor.toStringAsFixed(2),
@@ -559,7 +577,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _heroStat({
-    required AppColors c,
     required String value,
     required String label,
     required Color color,
@@ -576,14 +593,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               fontSize: 18,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              color: c.heroLabel,
+            style: const TextStyle(
+              color: Color(0xFFDBEAFE),
               fontSize: 10,
               fontWeight: FontWeight.w500,
             ),
@@ -1027,13 +1043,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: c.heroGradient,
+          colors: [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)],
+          stops: [0.0, 0.5, 1.0],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.heroBorder),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1041,12 +1057,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              const Flexible(
                 child: Text(
                   'NEW LISTING SHORTS (PROJECTED)',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: c.heroLabel,
+                    color: Color(0xFFDBEAFE),
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -1057,9 +1073,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
                 child: Text(
                   'Based on \$${_capital.toStringAsFixed(0)} / trade',
@@ -1081,12 +1096,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               Text(
                 dollarStr,
                 style: TextStyle(
-                  color: isPos ? c.heroProfit : c.heroLoss,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.2,
+                  color: isPos
+                      ? const Color(0xFF86EFAC)
+                      : const Color(0xFFFCA5A5),
+                  fontSize: 44,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.5,
                   height: 1.0,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(width: 10),
@@ -1107,8 +1123,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     const SizedBox(height: 1),
                     Text(
                       '${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toStringAsFixed(1)}% cumulative',
-                      style: TextStyle(
-                        color: c.heroLabel,
+                      style: const TextStyle(
+                        color: Color(0xFFDBEAFE),
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1118,36 +1134,55 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+
+          // Win Rate Indicator Bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Stack(
+              children: [
+                Container(
+                  height: 6,
+                  width: double.infinity,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
+                FractionallySizedBox(
+                  widthFactor: winRate.clamp(0.0, 1.0),
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
 
           // 4 Stats Columns
           Row(
             children: [
               _heroStat(
-                c: c,
                 value: '${(winRate * 100).toStringAsFixed(0)}%',
                 label: 'Win Rate',
-                color: c.heroProfit,
+                color: const Color(0xFF86EFAC),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value: '$wins',
                 label: 'Captured',
-                color: c.heroProfit,
+                color: const Color(0xFF86EFAC),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value: '$losses',
                 label: 'Stopped Out',
-                color: c.heroLoss,
+                color: const Color(0xFFFCA5A5),
               ),
               _heroStatDivider(),
               _heroStat(
-                c: c,
                 value:
                     '${avgDrop >= 0 ? '+' : ''}${avgDrop.toStringAsFixed(1)}%',
                 label: 'Avg Drop',

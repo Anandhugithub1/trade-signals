@@ -8,7 +8,7 @@ class AppTheme {
         colors: AppColors.dark,
         primary: AppColors.dark.accent,
         buttonPrimary: AppColors.dark.accentFill,
-        surfaceColor: AppColors.dark.surface,
+        surfaceColor: const Color(0xFF111827),
       );
 
   static ThemeData get light => _build(
@@ -16,7 +16,7 @@ class AppTheme {
         colors: AppColors.light,
         primary: AppColors.light.accent,
         buttonPrimary: AppColors.light.accentFill,
-        surfaceColor: AppColors.light.surface,
+        surfaceColor: const Color(0xFFFFFFFF),
       );
 
   static ThemeData _build({
@@ -80,24 +80,21 @@ class AppTheme {
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
-        indicatorColor: primary.withValues(alpha: 0.15),
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        indicatorColor: primary.withValues(alpha: 0.13),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return GoogleFonts.inter(
             fontSize: 11,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? primary : colors.t3,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? primary : colors.t3, size: 22);
+          return IconThemeData(color: selected ? primary : colors.t3, size: 24);
         }),
         elevation: 0,
-        height: 60,
+        height: 66,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

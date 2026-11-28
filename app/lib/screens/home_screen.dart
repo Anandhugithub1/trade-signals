@@ -64,17 +64,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics()),
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 22),
                   _Header(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   const FadeIn(child: DisclaimerBanner()),
-                  const SizedBox(height: 12),
-                  FadeIn(delayMs: 40, child: _HeroPerformanceCard(stats: stats)),
-                  const SizedBox(height: 12),
-                  if (feed.isNotEmpty) ...[
-                    FadeIn(delayMs: 80, child: _FeaturedCard(signal: feed.first)),
-                    const SizedBox(height: 18),
-                  ],
+                  const SizedBox(height: 14),
+                  FadeIn(delayMs: 60, child: _HeroPerformanceCard(stats: stats)),
+                  const SizedBox(height: 14),
+                  FadeIn(delayMs: 90, child: _EngineComparisonCard(signals: signals)),
+                  const SizedBox(height: 14),
+                  FadeIn(delayMs: 120, child: _SentimentCard(sentiment: sentiment)),
+                  const SizedBox(height: 16),
+                  if (feed.isNotEmpty)
+                    FadeIn(delayMs: 180, child: _FeaturedCard(signal: feed.first)),
+                  const SizedBox(height: 24),
                   _SectionHeader(
                     title: 'Recent Signals',
                     tag: '${active.length} active',
@@ -84,18 +87,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     const _EmptyFeed()
                   else ...[
                     ...feed.take(4).toList().asMap().entries.map((e) => FadeIn(
-                          delayMs: 120 + e.key * 45,
+                          delayMs: 220 + e.key * 60,
                           child: SignalCard(signal: e.value, compact: true),
                         )),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     if (widget.onViewAllSignals != null)
                       _ViewAllBtn(onPressed: widget.onViewAllSignals!),
                   ],
-                  const SizedBox(height: 18),
-                  FadeIn(delayMs: 180, child: _EngineComparisonCard(signals: signals)),
-                  const SizedBox(height: 12),
-                  FadeIn(delayMs: 210, child: _SentimentCard(sentiment: sentiment)),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
                 ],
               ),
             );
@@ -115,11 +114,11 @@ class _LoadingBody extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
         _Header(),
-        const SizedBox(height: 14),
-        ...[36.0, 110.0, 145.0, 68.0, 68.0, 68.0].map((h) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+        const SizedBox(height: 24),
+        ...[180.0, 130.0, 170.0, 72.0, 72.0, 72.0].map((h) => Padding(
+              padding: const EdgeInsets.only(bottom: 14),
               child: ShimmerBox(height: h),
             )),
       ],
@@ -193,11 +192,11 @@ class _Header extends StatelessWidget {
             Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: BorderRadius.circular(8),
                   child: Image.asset(
                     'assets/images/logo.png',
-                    width: 24,
-                    height: 24,
+                    width: 28,
+                    height: 28,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -206,17 +205,17 @@ class _Header extends StatelessWidget {
                   'Zenviq',
                   style: TextStyle(
                     color: c.t1,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.6,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(
-              '$greeting · Perpetual Futures',
-              style: TextStyle(color: c.t3, fontSize: 12, fontWeight: FontWeight.w500),
+              '$greeting · Perpetual Futures Signals',
+              style: TextStyle(color: c.t2, fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -227,8 +226,8 @@ class _Header extends StatelessWidget {
           ),
           child: IconButton(
             tooltip: 'Notification settings',
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: Icon(Icons.notifications_none_rounded, color: c.accent, size: 20),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Icon(Icons.notifications_none_rounded, color: c.accent, size: 21),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -242,7 +241,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-// Compact Cinema Dark hero performance card
+// Gradient hero performance card
 class _HeroPerformanceCard extends StatelessWidget {
   final SignalStats stats;
 
@@ -250,21 +249,20 @@ class _HeroPerformanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final winPct = stats.winRate;
     final totalR = stats.totalR;
     final positive = totalR >= 0;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: c.heroGradient,
+          colors: [Color(0xFF172554), Color(0xFF1E3A8A), Color(0xFF1E40AF)],
+          stops: [0.0, 0.5, 1.0],
         ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: c.heroBorder),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -273,77 +271,166 @@ class _HeroPerformanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'PERFORMANCE · 1Y',
+              const Text(
+                'PERFORMANCE',
                 style: TextStyle(
-                  color: c.heroLabel,
+                  color: Color(0xFFDBEAFE),
                   fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.0,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  '${(winPct * 100).toStringAsFixed(0)}% win rate',
-                  style: const TextStyle(
+                child: const Text(
+                  '1 Year',
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+
+          // Display realized R rather than win rate alone for asymmetric R:R strategies.
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 '${positive ? '+' : ''}${totalR.toStringAsFixed(1)}R',
                 style: TextStyle(
-                  color: positive ? c.heroProfit : c.heroLoss,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.4,
+                  color: positive ? const Color(0xFF86EFAC) : const Color(0xFFFCA5A5),
+                  fontSize: 52,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -2,
                   height: 1.0,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${stats.wins}W · ${stats.losses}L',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
+              const SizedBox(width: 10),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Profit (R)',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${stats.pending} active · ${stats.total} total',
-                    style: TextStyle(
-                      color: c.heroLabel,
-                      fontSize: 11,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          positive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                          color: const Color(0xFFDBEAFE),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${(winPct * 100).toStringAsFixed(0)}% win rate',
+                          style: const TextStyle(
+                            color: Color(0xFFDBEAFE),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Win/Loss progress bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Stack(
+              children: [
+                Container(
+                  height: 7,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
+                FractionallySizedBox(
+                  widthFactor: winPct.clamp(0.0, 1.0),
+                  child: Container(
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Stats row
+          Row(
+            children: [
+              _HeroStat(value: '${stats.wins}', label: 'Won', color: const Color(0xFF86EFAC)),
+              _HeroStatDivider(),
+              _HeroStat(value: '${stats.losses}', label: 'Lost', color: const Color(0xFFFCA5A5)),
+              _HeroStatDivider(),
+              _HeroStat(value: '${stats.pending}', label: 'Active', color: const Color(0xFF93C5FD)),
+              _HeroStatDivider(),
+              _HeroStat(value: '${stats.total}', label: 'Total', color: Colors.white),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color color;
+
+  const _HeroStat({required this.value, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(color: Color(0xFFDBEAFE), fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStatDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 32,
+      color: Colors.white.withValues(alpha: 0.15),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 }
@@ -514,23 +601,24 @@ class _EngineComparisonCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ENGINES',
+            'ENGINE COMPARISON',
             style: TextStyle(
               color: c.t3,
               fontSize: 11,
-              letterSpacing: 0.9,
+              letterSpacing: 0.8,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _EngineStatBlock(
@@ -539,7 +627,12 @@ class _EngineComparisonCard extends StatelessWidget {
                   stats: algo1,
                 ),
               ),
-              const SizedBox(width: 10),
+              Container(
+                width: 1,
+                height: 74,
+                color: c.border,
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+              ),
               Expanded(
                 child: _EngineStatBlock(
                   label: 'Algo 2 (1:2)',
@@ -549,8 +642,9 @@ class _EngineComparisonCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          Divider(height: 22, color: c.border),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _EngineStatBlock(
@@ -559,7 +653,12 @@ class _EngineComparisonCard extends StatelessWidget {
                   stats: algo3,
                 ),
               ),
-              const SizedBox(width: 10),
+              Container(
+                width: 1,
+                height: 74,
+                color: c.border,
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+              ),
               Expanded(
                 child: _EngineStatBlock(
                   label: 'Algo 4 (1:2.1)',
@@ -598,62 +697,58 @@ class _EngineStatBlock extends StatelessWidget {
     final wrLabel = stats.closed == 0 ? '-' : '${(stats.winRate * 100).toStringAsFixed(0)}%';
     final positive = stats.totalR >= 0;
 
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: c.border.withValues(alpha: 0.75)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: c.t2,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: c.t1,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${positive ? '+' : ''}${stats.totalR.toStringAsFixed(1)}R',
-            style: TextStyle(
-              color: stats.closed == 0 ? c.t3 : (positive ? c.long : c.short),
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            '${stats.wins}W/${stats.losses}L · PF $pfLabel · $wrLabel',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: c.t3,
-              fontSize: 10.5,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Text(
+              '${positive ? '+' : ''}${stats.totalR.toStringAsFixed(1)}R',
+              style: TextStyle(
+                color: stats.closed == 0 ? c.t3 : (positive ? c.long : c.short),
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+              ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 5),
+            Text('total', style: TextStyle(color: c.t3, fontSize: 11)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${stats.wins}W / ${stats.losses}L',
+          style: TextStyle(color: c.t2, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'PF $pfLabel · $wrLabel win',
+          style: TextStyle(color: c.t3, fontSize: 11),
+        ),
+      ],
     );
   }
 }
@@ -672,113 +767,97 @@ class _FeaturedCard extends StatelessWidget {
 
     return Material(
       color: c.card,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => SignalDetailScreen(signal: signal)),
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: c.border),
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'LATEST SIGNAL',
-                        style: TextStyle(
-                          color: c.t3,
-                          fontSize: 10.5,
-                          letterSpacing: 0.9,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: c.accentBg,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          signal.strategyLabel,
-                          style: TextStyle(
-                            color: c.accent,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: color.withValues(alpha: 0.3)),
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                'FEATURED SIGNAL',
+                style: TextStyle(
+                  color: c.t3,
+                  fontSize: 11,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(color: color.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                signal.pair,
+                style: TextStyle(
+                  color: c.t1,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.8,
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    signal.pair,
-                    style: TextStyle(
-                      color: c.t1,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                    ),
-                  ),
-                  Text(
-                    '${signal.rrLabel} R:R',
+                    signal.rrLabel,
                     style: TextStyle(
                       color: color,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _InfoTile(label: 'ENTRY', value: fmtPrice(signal.entry), valueColor: c.t1),
-                  const SizedBox(width: 8),
-                  _InfoTile(label: 'STOP', value: fmtPrice(signal.stopLoss), valueColor: c.short),
-                  const SizedBox(width: 8),
-                  _InfoTile(label: 'TARGET', value: fmtPrice(signal.takeProfit), valueColor: c.long),
+                  Text('reward : risk', style: TextStyle(color: c.t3, fontSize: 11)),
                 ],
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _InfoTile(label: 'ENTRY', value: '\$${signal.entry.toStringAsFixed(2)}', valueColor: c.t1),
+              const SizedBox(width: 8),
+              _InfoTile(label: 'STOP LOSS', value: '\$${signal.stopLoss.toStringAsFixed(2)}', valueColor: c.short),
+              const SizedBox(width: 8),
+              _InfoTile(label: 'TARGET', value: '\$${signal.takeProfit.toStringAsFixed(2)}', valueColor: c.long),
+            ],
+          ),
+        ],
+      ),
         ),
       ),
     );
@@ -797,11 +876,10 @@ class _InfoTile extends StatelessWidget {
     final c = context.colors;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.border.withValues(alpha: 0.7)),
+          borderRadius: BorderRadius.circular(9),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -811,7 +889,7 @@ class _InfoTile extends StatelessWidget {
               label,
               style: TextStyle(
                 color: c.t3,
-                fontSize: 9.5,
+                fontSize: 10,
                 letterSpacing: 0.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -819,12 +897,7 @@ class _InfoTile extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               value,
-              style: TextStyle(
-                color: valueColor,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: TextStyle(color: valueColor, fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -881,13 +954,13 @@ class _ViewAllBtn extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: c.accentFill,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           elevation: 0,
         ),
         child: const Text(
           'View All Signals',
-          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
     );

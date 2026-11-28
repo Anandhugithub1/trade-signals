@@ -15,8 +15,13 @@ class SignalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final dirColor = _isLong ? c.long : c.short;
+    final barColor = signal.isWin
+        ? c.long
+        : signal.isLoss
+            ? c.short
+            : dirColor;
 
-    const radius = BorderRadius.all(Radius.circular(14));
+    const radius = BorderRadius.all(Radius.circular(13));
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -26,14 +31,35 @@ class SignalCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: radius,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: c.border),
             ),
-            child: compact
-                ? _CompactBody(signal: signal, dirColor: dirColor)
-                : _FullBody(signal: signal, dirColor: dirColor),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: 4,
+                    decoration: BoxDecoration(
+                      color: barColor,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(13),
+                        bottomLeft: Radius.circular(13),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      child: compact
+                          ? _CompactBody(signal: signal, dirColor: dirColor)
+                          : _FullBody(signal: signal, dirColor: dirColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -60,10 +86,11 @@ class _CompactBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Wrap rather than Row: multiple chips plus the pair name can
-              // exceed a single line on 320-360dp devices.
+              // Wrap rather than Row: four chips plus the pair name do not
+              // fit on one line at 320-360dp, and a plain Row overflows
+              // instead of reflowing.
               Wrap(
-                spacing: 6,
+                spacing: 5,
                 runSpacing: 3,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
@@ -71,43 +98,29 @@ class _CompactBody extends StatelessWidget {
                     signal.pair,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: c.t1,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
+                        color: c.t1,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700),
                   ),
+                  _PerpChip(),
                   _EngineChip(signal: signal),
                   _DirectionBadge(signal: signal, color: dirColor),
                 ],
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               // Show live price once the limit entry has filled; otherwise
               // show the waiting-for-entry price so it's clear it's not live yet.
               if (signal.latestPrice != null && signal.isPending && signal.entryConfirmed)
                 _LivePriceLine(signal: signal)
               else if (signal.isPending && !signal.entryConfirmed)
-                Text(
-                  'Limit  ${fmtPrice(signal.entry)} · Perp',
-                  style: TextStyle(
-                    color: c.t2,
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                )
+                Text('Entry (waiting)  ${fmtPrice(signal.entry)}',
+                    style: TextStyle(color: c.t2, fontSize: 12))
               else
-                Text(
-                  'Entry  ${fmtPrice(signal.entry)} · Perp',
-                  style: TextStyle(
-                    color: c.t2,
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+                Text('Entry  ${fmtPrice(signal.entry)}',
+                    style: TextStyle(color: c.t2, fontSize: 12)),
             ],
           ),
         ),
-        const SizedBox(width: 8),
         _ResultOrConfidence(signal: signal),
       ],
     );
@@ -127,6 +140,11 @@ class _FullBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // The left block must be Flexible: with the engine chip added, its
+        // natural width exceeded the card on narrow phones and pushed the
+        // direction/result badges off the right edge. spaceBetween cannot
+        // recover once children overflow, so the left side has to be the
+        // one that yields.
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -141,27 +159,28 @@ class _FullBody extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Pair name on its own line so the chips below always
+                        // get their full width. Keeping all four on one row
+                        // squeezed the chip strip to ~49px and overflowed by
+                        // 89px at 360dp — the reported bug.
                         Text(
                           signal.pair,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: c.t1,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
+                              color: c.t1,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 3),
                         Wrap(
-                          spacing: 6,
+                          spacing: 4,
                           runSpacing: 3,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
+                            _PerpChip(),
                             _EngineChip(signal: signal),
-                            Text(
-                              'Perp · ${timeAgo(signal.timestamp)}',
-                              style: TextStyle(color: c.t3, fontSize: 11),
-                            ),
+                            Text(timeAgo(signal.timestamp),
+                                style: TextStyle(color: c.t3, fontSize: 11)),
                           ],
                         ),
                       ],
@@ -175,13 +194,14 @@ class _FullBody extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _DirectionBadge(signal: signal, color: dirColor),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 _ResultOrConfidence(signal: signal),
               ],
             ),
           ],
         ),
         const SizedBox(height: 12),
+        // Entry status — waiting for the limit fill, or live price once filled.
         if (signal.isPending && !signal.entryConfirmed) ...[
           _EntryWaitingBanner(signal: signal),
           const SizedBox(height: 8),
@@ -192,11 +212,11 @@ class _FullBody extends StatelessWidget {
         Row(
           children: [
             _PriceTile(label: 'ENTRY', value: fmtPrice(signal.entry), valueColor: c.t1),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             _PriceTile(label: 'STOP', value: fmtPrice(signal.stopLoss), valueColor: c.short),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             _PriceTile(label: 'TARGET', value: fmtPrice(signal.takeProfit), valueColor: c.long),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             _RRTile(signal: signal),
           ],
         ),
@@ -333,6 +353,30 @@ class _EngineChip extends StatelessWidget {
   }
 }
 
+class _PerpChip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: c.accentBg,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: c.accent.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        'PERP',
+        style: TextStyle(
+          color: c.accent,
+          fontSize: 8,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+}
+
 class _DirectionBadge extends StatelessWidget {
   final TradeSignal signal;
   final Color color;
@@ -401,42 +445,18 @@ class _CoinIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final sym = pair.replaceAll('USDT', '').substring(0, 1);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: c.border),
-          ),
-          child: Center(
-            child: Text(
-              sym,
-              style: TextStyle(
-                color: c.t1,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: -2,
-          bottom: -2,
-          child: Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(color: c.card, width: 1.5),
-            ),
-          ),
-        ),
-      ],
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: c.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
+      ),
+      child: Center(
+        child: Text(sym,
+            style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w800)),
+      ),
     );
   }
 }
@@ -457,30 +477,16 @@ class _PriceTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.border.withValues(alpha: 0.7)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: c.t3,
-                fontSize: 10,
-                letterSpacing: 0.4,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(label,
+                style: TextStyle(
+                    color: c.t3, fontSize: 10, letterSpacing: 0.4, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text(
-              value,
-              style: TextStyle(
-                color: valueColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+            Text(value,
+                style: TextStyle(color: valueColor, fontSize: 12, fontWeight: FontWeight.w700)),
           ],
         ),
       ),
