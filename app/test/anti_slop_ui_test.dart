@@ -101,12 +101,13 @@ void main() {
     expect(find.text('Push Notifications'), findsOneWidget);
   });
 
-  test('AppColors Luminous Cobalt & Gold tokens and ThemeController toggle work cleanly',
+  test('AppColors original tokens and ThemeController toggle work cleanly',
       () async {
     expect(AppColors.dark.algo4, isNot(AppColors.light.algo4));
     expect(AppColors.dark.accentFill, const Color(0xFF2563EB));
-    expect(AppColors.dark.bg, const Color(0xFF0B1528));
-    expect(AppColors.dark.heroBorder, const Color(0xFF3B82F6));
+    expect(AppColors.dark.bg, const Color(0xFF0A0F1A));
+    expect(AppColors.dark.card, const Color(0xFF162032));
+    expect(AppColors.dark.long, const Color(0xFF22C55E));
     expect(ThemeController.mode.value, ThemeMode.dark);
     await ThemeController.toggle();
     expect(ThemeController.mode.value, ThemeMode.light);

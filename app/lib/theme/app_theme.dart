@@ -80,9 +80,7 @@ class AppTheme {
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
-        indicatorColor: isLight
-            ? primary.withValues(alpha: 0.12)
-            : colors.accentFill.withValues(alpha: 0.24),
+        indicatorColor: primary.withValues(alpha: 0.15),
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
@@ -91,12 +89,12 @@ class AppTheme {
           return GoogleFonts.inter(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? colors.t1 : colors.t3,
+            color: selected ? primary : colors.t3,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? colors.t1 : colors.t3, size: 22);
+          return IconThemeData(color: selected ? primary : colors.t3, size: 22);
         }),
         elevation: 0,
         height: 60,

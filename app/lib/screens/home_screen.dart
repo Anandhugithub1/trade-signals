@@ -221,15 +221,14 @@ class _Header extends StatelessWidget {
           ],
         ),
         Material(
-          color: c.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: c.border),
+          color: c.accentBg,
+          shape: CircleBorder(
+            side: BorderSide(color: c.accent.withValues(alpha: 0.3)),
           ),
           child: IconButton(
             tooltip: 'Notification settings',
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: Icon(Icons.notifications_none_rounded, color: c.gold, size: 20),
+            icon: Icon(Icons.notifications_none_rounded, color: c.accent, size: 20),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -286,17 +285,16 @@ class _HeroPerformanceCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: c.gold.withValues(alpha: 0.16),
+                  color: Colors.white.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: c.gold.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   '${(winPct * 100).toStringAsFixed(0)}% win rate',
-                  style: TextStyle(
-                    color: c.isDark ? c.gold : Colors.white,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
