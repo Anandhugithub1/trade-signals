@@ -20,18 +20,26 @@ import 'screens/profile_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  var firebaseReady = false;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    firebaseReady = true;
+  } catch (e) {
+    debugPrint('[Main] Firebase init skipped: $e');
+  }
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey, // ignore: deprecated_member_use
   );
   await ThemeController.load();
-  try {
-    await PushNotificationService.init();
-  } catch (e) {
-    debugPrint('[Main] PushNotificationService init skipped: $e');
+  if (firebaseReady) {
+    try {
+      await PushNotificationService.init();
+    } catch (e) {
+      debugPrint('[Main] PushNotificationService init skipped: $e');
+    }
   }
 
   runApp(const ZenviqApp());

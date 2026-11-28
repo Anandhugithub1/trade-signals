@@ -19,8 +19,12 @@ class PushNotificationService {
   static FirebaseMessaging get _fcm => FirebaseMessaging.instance;
   static SupabaseClient    get _db  => Supabase.instance.client;
 
+  static bool get isSupportedPlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   /// Call once from main() after Firebase.initializeApp().
   static Future<void> init() async {
+    if (!isSupportedPlatform) return;
     // Request OS-level permission
     final settings = await _fcm.requestPermission(
       alert: true,
@@ -45,7 +49,14 @@ class PushNotificationService {
   }
 
   /// Returns the current FCM token, or null if unavailable.
-  static Future<String?> getToken() => _fcm.getToken();
+  static Future<String?> getToken() async {
+    if (!isSupportedPlatform) return null;
+    try {
+      return await _fcm.getToken();
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Whether the user has notifications enabled (local preference).
   static Future<bool> isEnabled() async {
@@ -58,7 +69,7 @@ class PushNotificationService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prefKey, enabled);
 
-    final token = await _fcm.getToken();
+    final token = await getToken();
     if (token == null) return;
     try {
       await _db

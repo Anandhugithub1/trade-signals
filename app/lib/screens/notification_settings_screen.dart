@@ -25,12 +25,22 @@ class _NotificationSettingsScreenState
   }
 
   Future<void> _load() async {
-    final settings = await FirebaseMessaging.instance.getNotificationSettings();
-    final enabled  = await PushNotificationService.isEnabled();
-    final token    = await PushNotificationService.getToken();
+    var permission = AuthorizationStatus.notDetermined;
+    var enabled = true;
+    String? token;
+    try {
+      if (PushNotificationService.isSupportedPlatform) {
+        final settings = await FirebaseMessaging.instance.getNotificationSettings();
+        permission = settings.authorizationStatus;
+      }
+      enabled = await PushNotificationService.isEnabled();
+      token = await PushNotificationService.getToken();
+    } catch (_) {
+      // Push notifications are unavailable on desktop or uninitialized test envs.
+    }
     if (mounted) {
       setState(() {
-        _permission = settings.authorizationStatus;
+        _permission = permission;
         _enabled    = enabled;
         _token      = token;
         _loading    = false;

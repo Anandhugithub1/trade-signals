@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zenviq/models/signal.dart';
 import 'package:zenviq/screens/disclaimer_screen.dart';
+import 'package:zenviq/screens/notification_settings_screen.dart';
 import 'package:zenviq/screens/signal_detail_screen.dart';
 import 'package:zenviq/theme/app_colors.dart';
 import 'package:zenviq/theme/app_theme.dart';
@@ -22,6 +24,11 @@ TradeSignal _samplePending() => TradeSignal(
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   for (final entry in [('dark', () => AppTheme.dark), ('light', () => AppTheme.light)]) {
     final (modeName, themeBuilder) = entry;
     testWidgets('DisclaimerBanner renders cleanly in $modeName theme',
@@ -80,6 +87,19 @@ void main() {
       expect(find.text('I Understand, Trade Responsibly'), findsOneWidget);
     });
   }
+
+  testWidgets('NotificationSettingsScreen handles unavailable Firebase cleanly',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const NotificationSettingsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Push Notifications'), findsOneWidget);
+  });
 
   test('AppColors Luminous Cobalt & Gold tokens and ThemeController toggle work cleanly',
       () async {
