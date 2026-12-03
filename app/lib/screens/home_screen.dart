@@ -622,7 +622,7 @@ class _EngineComparisonCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _EngineStatBlock(
-                  label: 'Algo 1 (1:3)',
+                  label: 'Algo 1',
                   color: c.long,
                   stats: algo1,
                 ),

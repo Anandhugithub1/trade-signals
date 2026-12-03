@@ -128,7 +128,7 @@ export default function SignalsPage() {
         <div className="flex gap-1">
           {([
             { id: 'all', label: 'All Engines' },
-            { id: 'donchian', label: 'Algo 1 (1:3)' },
+            { id: 'donchian', label: 'Algo 1' },
             { id: 'algo2', label: 'Algo 2 (1:2)' },
             { id: 'algo3', label: 'Algo 3 (1:2)' },
             { id: 'algo4', label: 'Algo 4 (1:2.1)' },
@@ -208,7 +208,7 @@ export default function SignalsPage() {
                             : 'bg-[#64748b]/10 text-[#94a3b8] border-[#64748b]/30'
                         }`}
                       >
-                        {s.strategy === 'donchian' ? 'Algo 1 (1:3)' : s.strategy === 'algo2' ? 'Algo 2 (1:2)' : s.strategy === 'algo3' ? 'Algo 3 (1:2)' : s.strategy === 'algo4' ? 'Algo 4 (1:2.1)' : (s.strategy || 'Algo 1')}
+                        {s.strategy === 'donchian' ? `Algo 1${s.rr_ratio ? ` (1:${s.rr_ratio})` : ''}` : s.strategy === 'algo2' ? 'Algo 2 (1:2)' : s.strategy === 'algo3' ? 'Algo 3 (1:2)' : s.strategy === 'algo4' ? 'Algo 4 (1:2.1)' : (s.strategy || 'Algo 1')}
                       </span>
                     </td>
                     <td className="px-4 py-3.5">

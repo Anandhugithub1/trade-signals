@@ -640,7 +640,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         const SizedBox(height: 10),
         _engineCard(
           title: 'Algo 1: Donchian Breakout 55',
-          ratio: '1:3 R:R (+15% / -5%) · 10d max hold',
+          ratio: 'New signals · 1:2 R:R (+9% / −4.5%) · 10d max hold',
           signals: a1Signals,
           accentColor: c.long,
           c: c,

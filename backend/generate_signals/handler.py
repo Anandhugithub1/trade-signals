@@ -2,7 +2,7 @@
 generate_signals — creates trade signals for top crypto pairs by market cap.
 
 Three + One (4) algorithmic engines run side by side:
-  1. Algo 1 (donchian.py) — 55-bar channel breakout, 4h bars, 1:3 R:R target.
+  1. Algo 1 (donchian.py) — 55-bar channel breakout, 4h bars, fixed 4.5% stop and 9% target.
   2. Algo 2 (algo2.py)    — 4h Sideways Regime Range, 1:2 R:R target (+8% / -4%), Long & Short.
   3. Algo 3 (algo3.py)    — 4h Bearish Macro Breakdown Short, 1:2 R:R target (+10% / -5%), SHORT only.
   4. Algo 4 (algo4.py)    — 1h Selective Squeeze Breakout + 4h Trend, 1:2.14 R:R (+7.5% / -3.5%), Long & Short.
@@ -87,7 +87,7 @@ TOP_PAIRS = [
 ]
 
 # ── Engine tags (written to the `strategy` column) ───────────────────────────
-DONCHIAN_TAG = "donchian"  # Algo 1: 1:3 Breakout
+DONCHIAN_TAG = "donchian"  # Algo 1: Donchian breakout
 ALGO2_TAG    = "algo2"     # Algo 2: 1:2 Sideways Regime Range (4h)
 ALGO3_TAG    = "algo3"     # Algo 3: 1:2 Bearish Macro Breakdown (Short)
 # ALGO4_TAG  = "algo4"     # Algo 4: 1:2.14 Selective 1h Squeeze Breakout (imported from algo4)
@@ -510,7 +510,7 @@ def handler(event=None, context=None):
                     d1 = None
 
             if in_top:
-                # Evaluate Algo 1 (Donchian 1:3 Breakout)
+                # Evaluate Algo 1 (Donchian breakout)
                 if DONCHIAN_TAG in held_by:
                     print(f"  [SKIP] {pair:<12} — Algo 1 (Donchian) position already open")
                 else:

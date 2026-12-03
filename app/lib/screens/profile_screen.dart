@@ -340,7 +340,7 @@ class _MenuCardState extends State<_MenuCard> {
         backgroundColor: c.card,
         title: Text('Signal Guide', style: TextStyle(color: c.t1)),
         content: Text(
-          'Algo 1 (1:3) trades 4h Donchian breakouts.\n'
+          'New Algo 1 Donchian breakout signals use a 4.5% stop and 9% target.\n'
           'Algo 2 (1:2) trades 4h sideways range reversals.\n'
           'Algo 3 (1:2) trades 4h bearish trend shorts.\n'
           'Algo 4 (1:2.14) trades 1h squeeze breakouts on top 10 pairs.\n\n'

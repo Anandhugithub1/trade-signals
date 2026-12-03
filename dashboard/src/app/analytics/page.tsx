@@ -353,7 +353,7 @@ export default function Analytics() {
         {/* ── Engine comparison ── */}
         <Section
           title="Engine Comparison"
-          sub="Algo 1 (1:3 breakout, 10d) vs Algo 2 (1:2 sideways range, 6d) vs Algo 3 (1:2 macro short, 5d) vs Algo 4 (1:2.14 1h squeeze) — win rate, profit factor, and realized R-multiple per trade, computed from actual entry/stop/target/close."
+          sub="Win rate, profit factor, and realized R per trade use each signal’s recorded prices. New Algo 1 signals use a 4.5% stop and 9% target."
         >
           {!mounted ? <Skel h={280} /> : (
             <div className="space-y-6">

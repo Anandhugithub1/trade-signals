@@ -1,7 +1,7 @@
 """
 donchian — channel-breakout strategy for crypto (the "new" engine).
 
-WHY THIS EXISTS
+HISTORICAL BACKTEST OF THE PREVIOUS 3R CONFIGURATION
 The original vote-based momentum engine is mathematically break-even by
 construction. Measured over 20 months of real 4h bars across 10 pairs:
 
@@ -34,9 +34,9 @@ HONEST LIMITS
 STRATEGY
   Entry   price closes beyond the 55-bar high (LONG ONLY), and is
           above EMA200 — no counter-trend breakouts and no short Donchian breakouts.
-  Stop    2 x ATR(14), capped at MAX_SL_PCT of price.
-  Target  3 x the stop distance (3R).
-  Stall   24-Hour Momentum Stall Cut: if >= 24h and underwater, cut early.
+  Stop    4.5% from entry.
+  Target  9% from entry (2R).
+  Stall   Cut early after 24h if the hourly close is more than 1% below entry.
   Hold    up to MAX_HOLD_BARS 4h bars, then close at market.
 
 This module only PRODUCES signals; generate_signals.handler owns fetching,
@@ -50,11 +50,9 @@ from datetime import datetime, timezone, timedelta
 
 import numpy as np
 
-# Tuned on the walk-forward above; all validated as robust, not point picks.
 DONCHIAN_LOOKBACK = 55     # bars for the breakout channel
-ATR_SL_MULT       = 2.0
-MAX_SL_PCT        = 0.023  # hard cap on risk per trade
-TP_R_MULT         = 3.0    # 3R target -> 25% breakeven win rate
+STOP_LOSS_PCT     = 0.045
+TP_R_MULT         = 2.0
 MAX_HOLD_BARS     = 60     # 60 x 4h = 10 days
 STALL_CUT_HOURS   = 24     # 24-hour momentum stall cut (6 x 4h bars)
 EMA_TREND         = 200    # regime filter
@@ -118,9 +116,9 @@ def analyze_donchian(pair: str, candles: list,
         return None
 
     entry = float(live_price) if live_price else last_close
-    sl_dist = min(ATR_SL_MULT * atr_val, entry * MAX_SL_PCT)
-    if sl_dist <= 0:
+    if not np.isfinite(entry) or entry <= 0:
         return None
+    sl_dist = entry * STOP_LOSS_PCT
     tp_dist = TP_R_MULT * sl_dist
 
     sl, tp = entry - sl_dist, entry + tp_dist

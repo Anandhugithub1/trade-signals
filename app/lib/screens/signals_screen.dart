@@ -198,7 +198,7 @@ class _SignalsScreenState extends State<SignalsScreen> {
             color: c.border,
           ),
           _FilterPill(
-            label: 'Algo 1 (1:3)',
+            label: 'Algo 1',
             active: _engineFilter == 'Algo 1',
             color: c.long,
             onTap: () => setState(() => _engineFilter =
