@@ -1,9 +1,13 @@
 name: Check Signals
 
+# Triggered hourly at :31 UTC via Supabase pg_cron (workflow_dispatch) so TP/SL
+# checks run reliably every hour.
 on:
-  schedule:
-    - cron: '30 0-18 * * *'
-  workflow_dispatch:
+  workflow_dispatch:          # Supabase pg_cron (:31 UTC) or manual trigger
+
+concurrency:
+  group: check-signals
+  cancel-in-progress: false
 
 jobs:
   run:
