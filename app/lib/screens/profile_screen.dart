@@ -219,8 +219,9 @@ class _StatsCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Signal Statistics',
-                  style: TextStyle(color: c.t1, fontSize: 15, fontWeight: FontWeight.w700)),
+              Flexible(child: Text('Signal Statistics',
+                  style: TextStyle(color: c.t1, fontSize: 15, fontWeight: FontWeight.w700))),
+                  const SizedBox(width: 8),
               Text('Last 1 Year', style: TextStyle(color: c.t3, fontSize: 11)),
             ],
           ),

@@ -152,7 +152,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
+        Expanded(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -171,7 +171,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               style: TextStyle(color: c.t2, fontSize: 12),
             ),
           ],
-        ),
+        )),
+        const SizedBox(width: 12),
         Material(
           color: c.accentBg,
           shape: CircleBorder(
@@ -206,7 +207,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 'CAPITAL ESTIMATOR',
                 style: TextStyle(
                   color: c.t3,
@@ -214,7 +215,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -307,10 +309,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Text(
+                Expanded(child: Text(
                   'Drag to adjust custom capital',
                   style: TextStyle(color: c.t3, fontSize: 10),
-                ),
+                )),
                 Text(
                   '\$1,000 max',
                   style: TextStyle(
@@ -470,8 +472,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 14),
 
           // Big Dollar Figure
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 10,
+            runSpacing: 6,
             children: [
               Text(
                 dollarStr,
@@ -485,7 +489,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   height: 1.0,
                 ),
               ),
-              const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Column(
@@ -873,7 +876,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 'MONTHLY PERFORMANCE',
                 style: TextStyle(
                   color: c.t3,
@@ -881,7 +884,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Text(
                 'Est. for \$${_capital.toStringAsFixed(0)} / trade',
                 style: TextStyle(

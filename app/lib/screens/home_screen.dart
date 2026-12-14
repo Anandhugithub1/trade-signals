@@ -185,7 +185,7 @@ class _Header extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
+        Expanded(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -218,7 +218,8 @@ class _Header extends StatelessWidget {
               style: TextStyle(color: c.t2, fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ],
-        ),
+        )),
+        const SizedBox(width: 12),
         Material(
           color: c.accentBg,
           shape: CircleBorder(
@@ -271,7 +272,7 @@ class _HeroPerformanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Flexible(child: const Text(
                 'PERFORMANCE',
                 style: TextStyle(
                   color: Color(0xFFDBEAFE),
@@ -279,7 +280,8 @@ class _HeroPerformanceCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.0,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -300,8 +302,10 @@ class _HeroPerformanceCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Display realized R rather than win rate alone for asymmetric R:R strategies.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 10,
+            runSpacing: 6,
             children: [
               Text(
                 '${positive ? '+' : ''}${totalR.toStringAsFixed(1)}R',
@@ -313,7 +317,6 @@ class _HeroPerformanceCard extends StatelessWidget {
                   height: 1.0,
                 ),
               ),
-              const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Column(
@@ -330,6 +333,7 @@ class _HeroPerformanceCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           positive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
@@ -464,7 +468,7 @@ class _SentimentCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 'MARKET SENTIMENT',
                 style: TextStyle(
                   color: c.t3,
@@ -472,7 +476,8 @@ class _SentimentCard extends StatelessWidget {
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Row(
                 children: [
                   if (!isPlaceholder && sentiment.fearGreedValue != null) ...[
@@ -723,7 +728,10 @@ class _EngineStatBlock extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 5,
+          runSpacing: 2,
           children: [
             Text(
               '${positive ? '+' : ''}${stats.totalR.toStringAsFixed(1)}R',
@@ -734,7 +742,6 @@ class _EngineStatBlock extends StatelessWidget {
                 letterSpacing: -0.5,
               ),
             ),
-            const SizedBox(width: 5),
             Text('total', style: TextStyle(color: c.t3, fontSize: 11)),
           ],
         ),
@@ -787,7 +794,7 @@ class _FeaturedCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 'FEATURED SIGNAL',
                 style: TextStyle(
                   color: c.t3,
@@ -795,7 +802,8 @@ class _FeaturedCard extends StatelessWidget {
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -819,7 +827,7 @@ class _FeaturedCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Flexible(child: Text(
                 signal.pair,
                 style: TextStyle(
                   color: c.t1,
@@ -827,7 +835,8 @@ class _FeaturedCard extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.8,
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -918,10 +927,11 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        Flexible(child: Text(
           title,
           style: TextStyle(color: c.t1, fontSize: 17, fontWeight: FontWeight.w700),
-        ),
+        )),
+        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(

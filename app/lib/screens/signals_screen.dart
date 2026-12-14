@@ -106,14 +106,17 @@ class _SignalsScreenState extends State<SignalsScreen> {
   }
 
   Widget _buildHeader(AppColors c, SignalStats stats) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 8,
       children: [
         Text('Signals',
             style: TextStyle(
                 color: c.t1, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
         // Win/Loss ratio summary
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             _StatChip(label: '${stats.wins}W', color: c.long, bg: c.longBg),
             const SizedBox(width: 5),
@@ -234,44 +237,49 @@ class _SignalsScreenState extends State<SignalsScreen> {
   }
 
   // Result filter row
+  // Scrollable like the filters above: five pills with counts overflowed a
+  // 360dp phone at normal text size.
   Widget _buildResFilters(AppColors c, SignalStats stats) {
-    return Row(
-      children: [
-        _FilterPill(
-          label: 'All results',
-          active: _resFilter == 'All',
-          color: c.accent,
-          onTap: () => setState(() => _resFilter = 'All'),
-        ),
-        const SizedBox(width: 7),
-        _FilterPill(
-          label: 'Active ${stats.pending}',
-          active: _resFilter == 'Active',
-          color: c.accent,
-          onTap: () => setState(() => _resFilter = 'Active'),
-        ),
-        const SizedBox(width: 7),
-        _FilterPill(
-          label: 'Won ${stats.wins}',
-          active: _resFilter == 'Won',
-          color: c.long,
-          onTap: () => setState(() => _resFilter = 'Won'),
-        ),
-        const SizedBox(width: 7),
-        _FilterPill(
-          label: 'Lost ${stats.losses}',
-          active: _resFilter == 'Lost',
-          color: c.short,
-          onTap: () => setState(() => _resFilter = 'Lost'),
-        ),
-        const SizedBox(width: 7),
-        _FilterPill(
-          label: 'Expired ${stats.expired}',
-          active: _resFilter == 'Expired',
-          color: c.t2,
-          onTap: () => setState(() => _resFilter = 'Expired'),
-        ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _FilterPill(
+            label: 'All results',
+            active: _resFilter == 'All',
+            color: c.accent,
+            onTap: () => setState(() => _resFilter = 'All'),
+          ),
+          const SizedBox(width: 7),
+          _FilterPill(
+            label: 'Active ${stats.pending}',
+            active: _resFilter == 'Active',
+            color: c.accent,
+            onTap: () => setState(() => _resFilter = 'Active'),
+          ),
+          const SizedBox(width: 7),
+          _FilterPill(
+            label: 'Won ${stats.wins}',
+            active: _resFilter == 'Won',
+            color: c.long,
+            onTap: () => setState(() => _resFilter = 'Won'),
+          ),
+          const SizedBox(width: 7),
+          _FilterPill(
+            label: 'Lost ${stats.losses}',
+            active: _resFilter == 'Lost',
+            color: c.short,
+            onTap: () => setState(() => _resFilter = 'Lost'),
+          ),
+          const SizedBox(width: 7),
+          _FilterPill(
+            label: 'Expired ${stats.expired}',
+            active: _resFilter == 'Expired',
+            color: c.t2,
+            onTap: () => setState(() => _resFilter = 'Expired'),
+          ),
+        ],
+      ),
     );
   }
 

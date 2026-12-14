@@ -107,7 +107,7 @@ class _CryptoOptionsScreenState extends State<CryptoOptionsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
+        Expanded(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -120,7 +120,8 @@ class _CryptoOptionsScreenState extends State<CryptoOptionsScreen> {
             Text('BTC / ETH CALL / PUT signals',
                 style: TextStyle(color: c.t2, fontSize: 12)),
           ],
-        ),
+        )),
+        const SizedBox(width: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           decoration: BoxDecoration(
@@ -192,56 +193,62 @@ class _CryptoOptionsScreenState extends State<CryptoOptionsScreen> {
   }
 
   Widget _buildSideFilters(AppColors c) {
-    return Row(
-      children: [
-        _Pill(
-            label: 'All',
-            active: _sideFilter == 'All',
-            color: c.accent,
-            onTap: () => setState(() => _sideFilter = 'All')),
-        const SizedBox(width: 7),
-        _Pill(
-            label: 'CALL (Bullish)',
-            active: _sideFilter == 'CALL',
-            color: c.long,
-            onTap: () => setState(() => _sideFilter = 'CALL')),
-        const SizedBox(width: 7),
-        _Pill(
-            label: 'PUT (Bearish)',
-            active: _sideFilter == 'PUT',
-            color: c.short,
-            onTap: () => setState(() => _sideFilter = 'PUT')),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _Pill(
+              label: 'All',
+              active: _sideFilter == 'All',
+              color: c.accent,
+              onTap: () => setState(() => _sideFilter = 'All')),
+          const SizedBox(width: 7),
+          _Pill(
+              label: 'CALL (Bullish)',
+              active: _sideFilter == 'CALL',
+              color: c.long,
+              onTap: () => setState(() => _sideFilter = 'CALL')),
+          const SizedBox(width: 7),
+          _Pill(
+              label: 'PUT (Bearish)',
+              active: _sideFilter == 'PUT',
+              color: c.short,
+              onTap: () => setState(() => _sideFilter = 'PUT')),
+        ],
+      ),
     );
   }
 
   Widget _buildResFilters(AppColors c, OptionStats stats) {
-    return Row(
-      children: [
-        _Pill(
-            label: 'All',
-            active: _resFilter == 'All',
-            color: c.accent,
-            onTap: () => setState(() => _resFilter = 'All')),
-        const SizedBox(width: 7),
-        _Pill(
-            label: 'Active ${stats.pending}',
-            active: _resFilter == 'Active',
-            color: c.accent,
-            onTap: () => setState(() => _resFilter = 'Active')),
-        const SizedBox(width: 7),
-        _Pill(
-            label: 'Won ${stats.wins}',
-            active: _resFilter == 'Won',
-            color: c.long,
-            onTap: () => setState(() => _resFilter = 'Won')),
-        const SizedBox(width: 7),
-        _Pill(
-            label: 'Lost ${stats.losses}',
-            active: _resFilter == 'Lost',
-            color: c.short,
-            onTap: () => setState(() => _resFilter = 'Lost')),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _Pill(
+              label: 'All',
+              active: _resFilter == 'All',
+              color: c.accent,
+              onTap: () => setState(() => _resFilter = 'All')),
+          const SizedBox(width: 7),
+          _Pill(
+              label: 'Active ${stats.pending}',
+              active: _resFilter == 'Active',
+              color: c.accent,
+              onTap: () => setState(() => _resFilter = 'Active')),
+          const SizedBox(width: 7),
+          _Pill(
+              label: 'Won ${stats.wins}',
+              active: _resFilter == 'Won',
+              color: c.long,
+              onTap: () => setState(() => _resFilter = 'Won')),
+          const SizedBox(width: 7),
+          _Pill(
+              label: 'Lost ${stats.losses}',
+              active: _resFilter == 'Lost',
+              color: c.short,
+              onTap: () => setState(() => _resFilter = 'Lost')),
+        ],
+      ),
     );
   }
 

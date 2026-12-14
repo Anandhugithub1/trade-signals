@@ -543,12 +543,14 @@ class _LivePriceLine extends StatelessWidget {
     final pnl  = signal.livePnlPercent;
     final isUp = (pnl ?? 0) >= 0;
     final pnlColor = pnl == null ? c.t2 : isUp ? c.long : c.short;
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 5,
+      runSpacing: 2,
       children: [
         Text('Last  ${fmtPrice(signal.latestPrice!)}',
             style: TextStyle(color: c.t1, fontSize: 12, fontWeight: FontWeight.w600)),
         if (pnl != null) ...[
-          const SizedBox(width: 5),
           Text(
             '${isUp ? '+' : ''}${pnl.toStringAsFixed(2)}%',
             style: TextStyle(color: pnlColor, fontSize: 11, fontWeight: FontWeight.w700),

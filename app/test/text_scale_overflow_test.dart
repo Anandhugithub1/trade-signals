@@ -1,11 +1,8 @@
 // Stress test: every shared card/widget must lay out without overflow on small
 // phones, with large system font sizes (accessibility), in both themes.
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/fonts.dart';
 import 'package:zenviq/models/crypto_option_signal.dart';
 import 'package:zenviq/models/new_listing_short.dart';
 import 'package:zenviq/models/signal.dart';
@@ -82,30 +79,8 @@ NewListingShort _short(ShortResult r) => NewListingShort(
       note: 'Listed 33d ago. Short at 0.2223.',
     );
 
-// flutter_test renders every glyph as a full-em Ahem square, ~1.8x wider than
-// Inter, which makes overflow tests fail for the wrong reason. Register the
-// SDK's Roboto (close to Inter's width) under the names google_fonts asks for.
-Future<void> _loadFonts() async {
-  GoogleFonts.config.allowRuntimeFetching = false;
-  final dir = '${Platform.environment['FLUTTER_ROOT'] ?? 'C:/src/flutter'}'
-      '/bin/cache/artifacts/material_fonts';
-  Future<ByteData> f(String n) async =>
-      ByteData.sublistView(await File('$dir/$n.ttf').readAsBytes());
-  final w = {
-    'regular': 'roboto-regular',
-    '500': 'roboto-medium',
-    '600': 'roboto-bold',
-    '700': 'roboto-bold',
-    '800': 'roboto-black',
-  };
-  for (final e in w.entries) {
-    final l = FontLoader('Inter_${e.key}')..addFont(f(e.value));
-    await l.load();
-  }
-}
-
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadTestFonts);
   final cases = <String, Widget Function()>{
     for (final s in ['donchian', 'algo2', 'algo3', 'algo4', 'mean_reversion'])
       for (final r in SignalResult.values)
