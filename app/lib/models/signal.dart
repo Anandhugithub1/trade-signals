@@ -95,7 +95,7 @@ class TradeSignal {
   String get strategyNote {
     if (isAlgo1) return '55-bar long breakout on 4h candles, with a 10-day maximum hold and 24h momentum stall cut.';
     if (isAlgo2) return '4h Sideways Regime Range, ADX < 24 + Bollinger Reversion, 1:2 R:R (+8% / -4%, 6d max hold)';
-    if (isAlgo3) return '4h Bearish Macro Breakdown Short, Price < EMA200 & EMA50, 1:2 R:R (+10% / -5%, +0.25% limit, 5d max hold)';
+    if (isAlgo3) return '4h Bearish Macro Breakdown Short, Price < EMA200 & EMA50, 1:2 R:R (+10% / -5%, +0.25% limit, 10d max hold)';
     if (isAlgo4) return '1h Selective Squeeze Release + 4h Trend (EMA50/200, ADX > 20), 1:2.14 R:R (+7.5% / -3.5%, Top 10 pairs)';
     if (isMeanReversion) {
       return 'RSI + Bollinger Band range-fade on 4h bars, ~1:1 target';

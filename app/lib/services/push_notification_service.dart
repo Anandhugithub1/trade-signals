@@ -103,12 +103,16 @@ class PushNotificationService {
       // the whole token registration over it.
     }
 
+    // Respect the user's saved choice: registration runs on every cold start,
+    // and hard-coding true here silently re-enabled pushes they had turned off.
+    final enabled = await isEnabled();
+
     try {
       await _db.from('notification_tokens').upsert(
         {
           'device_token': token,
           'platform': platform,
-          'is_enabled': true,
+          'is_enabled': enabled,
           'build_number': ?buildNumber,
         },
         onConflict: 'device_token',
