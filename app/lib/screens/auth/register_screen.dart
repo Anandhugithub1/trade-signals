@@ -395,8 +395,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildLoginLink(AppColors c) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         Text('Already have an account? ', style: TextStyle(color: c.t2, fontSize: 14)),
         GestureDetector(

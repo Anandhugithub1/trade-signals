@@ -144,13 +144,15 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          'Zenviq',
-          style: TextStyle(
-            color: c.t1,
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.5,
+        Flexible(
+          child: Text(
+            'Zenviq',
+            style: TextStyle(
+              color: c.t1,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.5,
+            ),
           ),
         ),
       ],
@@ -231,30 +233,35 @@ class _LoginScreenState extends State<LoginScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () => setState(() => _rememberMe = !_rememberMe),
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: _rememberMe ? c.accent : Colors.transparent,
-                        borderRadius: BorderRadius.circular(5),
-                        border: Border.all(
-                          color: _rememberMe ? c.accent : c.t3,
-                          width: 1.5,
+              Flexible(
+                child: GestureDetector(
+                  onTap: () => setState(() => _rememberMe = !_rememberMe),
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: _rememberMe ? c.accent : Colors.transparent,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: _rememberMe ? c.accent : c.t3,
+                            width: 1.5,
+                          ),
                         ),
+                        child: _rememberMe
+                            ? const Icon(Icons.check_rounded, color: Colors.white, size: 13)
+                            : null,
                       ),
-                      child: _rememberMe
-                          ? const Icon(Icons.check_rounded, color: Colors.white, size: 13)
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Text('Remember me', style: TextStyle(color: c.t2, fontSize: 13)),
-                  ],
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text('Remember me',
+                            style: TextStyle(color: c.t2, fontSize: 13)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -295,8 +302,8 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Widget _buildRegisterLink(AppColors c) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         Text("Don't have an account? ", style: TextStyle(color: c.t2, fontSize: 14)),
         GestureDetector(

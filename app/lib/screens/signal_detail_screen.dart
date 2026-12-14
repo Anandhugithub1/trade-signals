@@ -398,7 +398,10 @@ class _PriceRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: c.t2, fontSize: 14)),
+          Flexible(
+            child: Text(label, style: TextStyle(color: c.t2, fontSize: 14)),
+          ),
+          const SizedBox(width: 12),
           // Flexible + right-align: most values are short prices, but the
           // Strategy row carries a full sentence that would otherwise
           // overflow the row on narrow screens.
@@ -431,21 +434,29 @@ class _LivePriceRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // Wrap: at large font sizes the label and price cannot share a line.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 4,
         children: [
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 width: 7, height: 7,
                 decoration: BoxDecoration(color: c.long, shape: BoxShape.circle),
               ),
               const SizedBox(width: 6),
-              Text('Last Updated Price',
-                  style: TextStyle(color: c.t2, fontSize: 14)),
+              Flexible(
+                child: Text('Last Updated Price',
+                    style: TextStyle(color: c.t2, fontSize: 14)),
+              ),
             ],
           ),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(fmtPrice(signal.latestPrice!),
                   style: TextStyle(

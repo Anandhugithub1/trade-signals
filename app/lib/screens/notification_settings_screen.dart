@@ -88,19 +88,22 @@ class _NotificationSettingsScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Push Notifications',
-                            style: TextStyle(
-                                color: c.t1,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 3),
-                        Text('Alerts when new signals are posted',
-                            style: TextStyle(color: c.t2, fontSize: 12)),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Push Notifications',
+                              style: TextStyle(
+                                  color: c.t1,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text('Alerts when new signals are posted',
+                              style: TextStyle(color: c.t2, fontSize: 12)),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 12),
                     _loading
                         ? SizedBox(
                             width: 20, height: 20,

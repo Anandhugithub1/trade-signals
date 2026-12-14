@@ -35,12 +35,22 @@ class SignalCard extends StatelessWidget {
               borderRadius: radius,
               border: Border.all(color: c.border),
             ),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    width: 4,
+            // Stack, not IntrinsicHeight: intrinsic sizing mis-measures wrapped
+            // text and clipped the card's bottom at large font sizes.
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
+                  child: compact
+                      ? _CompactBody(signal: signal, dirColor: dirColor)
+                      : _FullBody(signal: signal, dirColor: dirColor),
+                ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 4,
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: barColor,
                       borderRadius: const BorderRadius.only(
@@ -49,16 +59,8 @@ class SignalCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: compact
-                          ? _CompactBody(signal: signal, dirColor: dirColor)
-                          : _FullBody(signal: signal, dirColor: dirColor),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -140,66 +142,71 @@ class _FullBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // The left block must be Flexible: with the engine chip added, its
+        // The identity block must be Flexible: with the engine chip added, its
         // natural width exceeded the card on narrow phones and pushed the
-        // direction/result badges off the right edge. spaceBetween cannot
-        // recover once children overflow, so the left side has to be the
-        // one that yields.
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _CoinIcon(pair: signal.pair, color: dirColor),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        // direction/result badges off the right edge.
+        // At very large system font sizes the identity block and the two
+        // badges cannot share a line, so the badges drop underneath.
+        Builder(builder: (context) {
+          final stacked = MediaQuery.textScalerOf(context).scale(10) > 15;
+          final identity = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _CoinIcon(pair: signal.pair, color: dirColor),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Pair name on its own line so the chips below always
+                    // get their full width. Keeping all four on one row
+                    // squeezed the chip strip to ~49px and overflowed by
+                    // 89px at 360dp — the reported bug.
+                    Text(
+                      signal.pair,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: c.t1,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 3,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        // Pair name on its own line so the chips below always
-                        // get their full width. Keeping all four on one row
-                        // squeezed the chip strip to ~49px and overflowed by
-                        // 89px at 360dp — the reported bug.
-                        Text(
-                          signal.pair,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: c.t1,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 3),
-                        Wrap(
-                          spacing: 4,
-                          runSpacing: 3,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            _PerpChip(),
-                            _EngineChip(signal: signal),
-                            Text(timeAgo(signal.timestamp),
-                                style: TextStyle(color: c.t3, fontSize: 11)),
-                          ],
-                        ),
+                        _PerpChip(),
+                        _EngineChip(signal: signal),
+                        Text(timeAgo(signal.timestamp),
+                            style: TextStyle(color: c.t3, fontSize: 11)),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _DirectionBadge(signal: signal, color: dirColor),
-                const SizedBox(width: 8),
-                _ResultOrConfidence(signal: signal),
-              ],
-            ),
-          ],
-        ),
+            ],
+          );
+          final badges = Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _DirectionBadge(signal: signal, color: dirColor),
+              _ResultOrConfidence(signal: signal),
+            ],
+          );
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [identity, const SizedBox(height: 8), badges],
+            );
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [Flexible(child: identity), const SizedBox(width: 8), badges],
+          );
+        }),
         const SizedBox(height: 12),
         // Entry status — waiting for the limit fill, or live price once filled.
         if (signal.isPending && !signal.entryConfirmed) ...[
@@ -413,8 +420,10 @@ class _PnlRow extends StatelessWidget {
         children: [
           Icon(Icons.timer_off_outlined, color: c.t3, size: 12),
           const SizedBox(width: 3),
-          Text('Expired · Entry limit not reached (unfilled)',
-              style: TextStyle(color: c.t3, fontSize: 11, fontWeight: FontWeight.w600)),
+          Flexible(
+            child: Text('Expired · Entry limit not reached (unfilled)',
+                style: TextStyle(color: c.t3, fontSize: 11, fontWeight: FontWeight.w600)),
+          ),
         ],
       );
     }
@@ -428,8 +437,11 @@ class _PnlRow extends StatelessWidget {
         Icon(isPos ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
             color: color, size: 12),
         const SizedBox(width: 3),
-        Text('${pnl.abs().toStringAsFixed(2)}% P&L  ·  $prefix${fmtPrice(signal.closePrice!)}',
-            style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+        Flexible(
+          child: Text(
+              '${pnl.abs().toStringAsFixed(2)}% P&L  ·  $prefix${fmtPrice(signal.closePrice!)}',
+              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+        ),
       ],
     );
   }
@@ -509,9 +521,11 @@ class _ExpiryRow extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 12),
         const SizedBox(width: 4),
-        Text(
-          signal.expiryLabel,
-          style: TextStyle(color: color, fontSize: 11),
+        Flexible(
+          child: Text(
+            signal.expiryLabel,
+            style: TextStyle(color: color, fontSize: 11),
+          ),
         ),
       ],
     );
@@ -560,29 +574,24 @@ class _EntryWaitingBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: c.t2.withValues(alpha: 0.2)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // Wrap, not Row: at large font sizes the two halves cannot share a line,
+      // so the right half drops underneath instead of overflowing.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 2,
         children: [
-          // Flexible + ellipsis: this row overflowed at 320-360dp even before
-          // the engine chip existed.
-          Flexible(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.hourglass_empty_rounded, color: c.t2, size: 13),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text('Entry Initiated',
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: c.t2,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.hourglass_empty_rounded, color: c.t2, size: 13),
+              const SizedBox(width: 6),
+              Text('Entry Initiated',
+                  style: TextStyle(
+                      color: c.t2, fontSize: 11, fontWeight: FontWeight.w600)),
+            ],
           ),
-          const SizedBox(width: 6),
           Text('Waiting for fill',
               style: TextStyle(color: c.t2, fontSize: 11, fontWeight: FontWeight.w700)),
         ],
@@ -610,26 +619,34 @@ class _LivePriceBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: pnlColor.withValues(alpha: 0.2)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 2,
         children: [
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 width: 6, height: 6,
                 decoration: BoxDecoration(color: pnlColor, shape: BoxShape.circle),
               ),
               const SizedBox(width: 6),
-              Text('Last Updated',
-                  style: TextStyle(color: c.t2, fontSize: 11, fontWeight: FontWeight.w600)),
+              Flexible(
+                child: Text('Last Updated',
+                    style: TextStyle(color: c.t2, fontSize: 11, fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(fmtPrice(signal.latestPrice!),
                   style: TextStyle(color: c.t1, fontSize: 13, fontWeight: FontWeight.w800)),
               if (pnl != null) ...[
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
