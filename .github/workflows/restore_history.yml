@@ -1,0 +1,50 @@
+name: Restore history (one-off)
+
+# Runs once when the restore-history branch is pushed. This file and
+# backend/monthly_summary/restore_history.py do not belong on main.
+on:
+  push:
+    branches: [restore-history]
+
+permissions:
+  contents: read
+  actions: read     # to read the logs of the old Monthly Summary runs
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r backend/monthly_summary/requirements.txt
+
+      # GitHub keeps logs for 90 days, so the oldest of these runs may be gone.
+      - name: Collect the old Monthly Summary logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/monthly_summary.yml/runs?created=2026-10-01..2026-11-29&per_page=100
+        run: |
+          touch old.log
+          for id in $(gh api "$RUNS" --jq '.workflow_runs[].id' | sort -n); do
+            if gh api "repos/${{ github.repository }}/actions/runs/$id/logs" > run.zip; then
+              unzip -p run.zip >> old.log || echo "unreadable log for run $id"
+            else
+              echo "no log for run $id"
+            fi
+          done
+          grep -cE 'crypto +2026-0[89]' old.log || true
+
+      - name: Restore
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python backend/monthly_summary/restore_history.py old.log
