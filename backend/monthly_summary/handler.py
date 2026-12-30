@@ -2,10 +2,9 @@
 monthly_summary — rolls closed trades up into one small row per month/market.
 
 WHY THIS EXISTS
-Every signals table has a 90-day TTL (check_signals / check_nifty_signals /
-check_stock_signals all delete rows older than that). Without a rollup the
-long-run track record is simply lost — after a year you can only ever see
-the last three months.
+Every signals table deletes rows older than 90 days. Without a rollup the
+long-run track record is simply lost with them. The app reads its statistics
+from here as soon as the single trades of a month are no longer all there.
 
 DESIGN
   • One row per (month, market). 3 markets = 36 rows/year, ~100 bytes each,
@@ -17,10 +16,14 @@ DESIGN
     closes must land in the month the trade CLOSED.
   • Only closed trades count. Pending ones are excluded entirely so a
     month's numbers cannot drift as open trades resolve.
+  • A trade closed at its time limit counts as won or lost by its profit.
+    "Expired" are only the orders that were never filled.
+  • by_algo splits a crypto month by strategy tag, for the algo comparison.
 
-IMPORTANT — run this BEFORE the TTL cleanup deletes anything. It is
-scheduled daily, well inside the 90-day window, so no month can age out
-before being summarised.
+IMPORTANT — a finished month starts losing rows 90 days after its first day.
+From then on it is never written with fewer trades than it already has, or
+every daily run would shrink it. To rebuild a month after deleting bad rows by
+hand, delete its monthly_summary row first.
 
 Trigger: daily via GitHub Actions.
 """
@@ -41,8 +44,7 @@ except ImportError:
 SUPABASE_URL = os.environ["SUPABASE_URL"]
 SUPABASE_SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 
-# Re-summarise this many months back on every run. Comfortably covers late
-# closes while staying well inside the 90-day TTL.
+# Re-summarise this many months back on every run, so late closes are counted.
 RECOMPUTE_MONTHS = 12
 
 # Each market: table, the column holding realised P&L, and its unit.
@@ -93,31 +95,45 @@ def trade_pnl(market: str, row: dict) -> float | None:
     return move if row.get("direction") != "short" else -move
 
 
-
 def trade_r(row: dict) -> float | None:
-    res = row.get("result")
-    if res not in ("win", "loss", "expired"):
+    """Result in R (1R = distance from entry to stop), from the real close
+    price: Algo 1 closes a stalled trade before it has lost a full R."""
+    pct = trade_pnl("crypto", row)
+    stop = row.get("stop_loss")
+    if pct is None or stop is None:
         return None
-    try:
-        entry = float(row.get("entry") or row.get("entry_price") or 0)
-        sl = float(row.get("stop_loss") or 0)
-        tp = float(row.get("take_profit") or 0)
-        close = float(row.get("close_price") or 0)
-        risk = abs(entry - sl)
-        if risk == 0:
-            return None
-        if res == "win":
-            return abs(tp - entry) / risk
-        elif res == "loss":
-            return -1.0
-        elif res == "expired" and close > 0:
-            diff = close - entry
-            direction = str(row.get("direction", "long")).lower()
-            directed_diff = diff if direction != "short" else -diff
-            return directed_diff / risk
-    except Exception:
-        return None
-    return None
+    entry = float(row.get("entry") or row.get("entry_price"))
+    risk_pct = abs(entry - float(stop)) / entry * 100
+    return pct / risk_pct if risk_pct else None
+
+
+def outcome(market: str, row: dict) -> str:
+    """check_signals marks every crypto trade that reached its time limit as
+    expired, also a filled one that was closed there with a profit or a loss.
+    The other jobs already store those as win or loss."""
+    pnl = trade_pnl(market, row)
+    if market == "crypto" and row.get("result") == "expired" and pnl is not None:
+        return "win" if pnl > 0 else "loss"
+    return row.get("result")
+
+
+def totals(market: str, trades: list, digits: int = 2) -> dict:
+    """A group of closed trades in numbers: a month, or one algo in a month."""
+    results = [outcome(market, t) for t in trades]
+    pnls = [p for p in (trade_pnl(market, t) for t in trades) if p is not None]
+    r_values = [r for r in (trade_r(t) for t in trades) if r is not None]
+    return {
+        "trades": len(trades),
+        "wins": results.count("win"),
+        "losses": results.count("loss"),
+        "expired": results.count("expired"),
+        "pnl": round(sum(pnls), digits),
+        "total_r": round(sum(r_values), digits),
+        # Profit factor = (total_r + lost_r) / lost_r
+        "lost_r": round(-sum(r for r in r_values if r < 0), digits),
+        "best": round(max(pnls), 2) if pnls else None,
+        "worst": round(min(pnls), 2) if pnls else None,
+    }
 
 
 def summarise(market: str, rows: list, since: datetime) -> list[dict]:
@@ -137,30 +153,25 @@ def summarise(market: str, rows: list, since: datetime) -> list[dict]:
 
     out = []
     for month, trades in buckets.items():
-        wins = sum(1 for t in trades if t.get("result") == "win")
-        losses = sum(1 for t in trades if t.get("result") == "loss")
-        expired = sum(1 for t in trades if t.get("result") == "expired")
-        decided = wins + losses
+        row = totals(market, trades)
+        del row["lost_r"]               # not a column, only stored per algo
+        decided = row["wins"] + row["losses"]
 
-        pnls = [p for p in (trade_pnl(market, t) for t in trades)
-                if p is not None]
-
-        r_values = [r for r in (trade_r(t) for t in trades) if r is not None]
-        total_r = round(sum(r_values), 2) if r_values else 0.0
+        if market == "crypto":
+            by_algo = defaultdict(list)
+            for t in trades:
+                by_algo[t.get("strategy") or "donchian"].append(t)
+            # The app adds these up over all months: more digits, so that no cent
+            # changes when a month switches from its trades to these numbers.
+            row["by_algo"] = {tag: totals(market, ts, digits=4)
+                              for tag, ts in by_algo.items()}
 
         out.append({
             "month": month,
             "market": market,
-            "trades": len(trades),
-            "wins": wins,
-            "losses": losses,
-            "expired": expired,
-            "win_rate": round(100 * wins / decided, 1) if decided else None,
-            "pnl": round(sum(pnls), 2) if pnls else 0.0,
-            "total_r": total_r,
+            **row,
+            "win_rate": round(100 * row["wins"] / decided, 1) if decided else None,
             "pnl_unit": MARKETS[market]["unit"],
-            "best": round(max(pnls), 2) if pnls else None,
-            "worst": round(min(pnls), 2) if pnls else None,
             "updated_at": datetime.now(timezone.utc).isoformat(),
         })
     return out
@@ -175,12 +186,25 @@ def handler(event=None, context=None):
     print(f"\n[monthly_summary] {now:%Y-%m-%d %H:%M UTC}")
     print(f"[monthly_summary] recomputing months from {since:%Y-%m}")
 
+    # Without this the job must not write at all, so let an error stop the run.
+    old = supabase.table("monthly_summary").select("*").execute().data
+    stored = {(r["month"], r["market"]): r["trades"] for r in old}
+
+    # The totals must not wait for the newest column of schema.sql.
+    split = not old or "by_algo" in old[0]
+    if not split:
+        print("  [WARN] monthly_summary has no by_algo column: the results per algo "
+              "are NOT kept. Run the last line of backend/monthly_summary/schema.sql.")
+
     written = 0
     for market, cfg in MARKETS.items():
         table = cfg["table"]
         try:
+            # Newest first: Supabase returns 1000 rows at most, and an old
+            # month that is cut short keeps the totals it already has.
             rows = (supabase.table(table).select("*")
-                    .gte("timestamp", since.isoformat()).execute()).data or []
+                    .gte("timestamp", since.isoformat())
+                    .order("timestamp", desc=True).execute()).data or []
         except Exception as exc:
             # A market whose table does not exist yet must not break the rest.
             print(f"  [SKIP] {market:<7} ({table}): {exc}")
@@ -192,6 +216,13 @@ def handler(event=None, context=None):
             continue
 
         for s in sorted(summaries, key=lambda x: x["month"]):
+            had = stored.get((s["month"], market), 0)
+            if s["trades"] < had:
+                print(f"  {market:<7} {s['month'][:7]}  kept: {had} trades stored, "
+                      f"only {s['trades']} left in {table}")
+                continue
+            if not split:
+                s.pop("by_algo", None)
             try:
                 supabase.table("monthly_summary").upsert(
                     s, on_conflict="month,market").execute()

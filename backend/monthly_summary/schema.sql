@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS public.monthly_summary (
     trades       integer NOT NULL DEFAULT 0,  -- closed trades only
     wins         integer NOT NULL DEFAULT 0,
     losses       integer NOT NULL DEFAULT 0,
-    expired      integer NOT NULL DEFAULT 0,  -- reached expiry unresolved
+    expired      integer NOT NULL DEFAULT 0,  -- order never filled
     win_rate     numeric,                     -- wins / (wins+losses), 0-100
 
     -- One P&L number, in that market's natural unit:
@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS public.monthly_summary (
     total_r      numeric DEFAULT 0,           -- sum of per-trade R multiples (app $ estimates)
     best         numeric,                     -- best single trade
     worst        numeric,                     -- worst single trade
+
+    -- crypto only, one entry per strategy tag, for the app's algo comparison:
+    -- {"algo3": {"trades": 43, "wins": 14, "pnl": -29.5, "lost_r": 28.1, ...}, ...}
+    by_algo      jsonb,
 
     updated_at   timestamptz NOT NULL DEFAULT now(),
 
@@ -54,3 +58,5 @@ WHERE table_schema = 'public' AND table_name = 'monthly_summary'
 ORDER BY ordinal_position;
 
 -- Existing tables: ALTER TABLE public.monthly_summary ADD COLUMN IF NOT EXISTS total_r numeric DEFAULT 0;
+-- A table from before 30 December 2026 needs this one too:
+ALTER TABLE public.monthly_summary ADD COLUMN IF NOT EXISTS by_algo jsonb;

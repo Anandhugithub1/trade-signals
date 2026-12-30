@@ -111,6 +111,10 @@ def fetch_candles(symbol: str, signal_ms: int) -> list:
       [0] open_time_ms  [2] high  [3] low  [4] close  [5] volume
     Bybit and OKX return newest-first so their results are reversed.
 
+    The result must reach from the signal to now: every run evaluates the trade
+    from scratch, so a missing hour can hide the entry or the exit. The longest
+    trades (Algo 4) stay open for 38 days = 912 candles.
+
     Provider chain:
       1. Binance Futures  fapi.binance.com  — blocked in US & India (451)
       2. Bybit Futures    api.bybit.com     — blocked on Azure cloud IPs (403)
@@ -124,7 +128,7 @@ def fetch_candles(symbol: str, signal_ms: int) -> list:
         r = requests.get(
             BINANCE_FUTURES,
             params={"symbol": symbol, "interval": "1h",
-                    "startTime": start, "endTime": end, "limit": 500},
+                    "startTime": start, "endTime": end, "limit": 1500},
             headers=_HEADERS, timeout=10,
         )
         if r.status_code == 200:
@@ -138,7 +142,7 @@ def fetch_candles(symbol: str, signal_ms: int) -> list:
         r = requests.get(
             BYBIT_KLINES,
             params={"category": "linear", "symbol": symbol,
-                    "interval": "60", "start": start, "end": end, "limit": 500},
+                    "interval": "60", "start": start, "end": end, "limit": 1000},
             headers=_HEADERS, timeout=10,
         )
         if r.status_code == 200:
@@ -148,15 +152,23 @@ def fetch_candles(symbol: str, signal_ms: int) -> list:
         print(f"  [WARN] Bybit error for {symbol} ({e}) — trying OKX")
 
     # 3. OKX (US-accessible, identical index format, no geo-block)
-    # OKX doesn't support time filtering on candles for 1h in the same way,
-    # so we fetch the max and slice to the signal window after.
-    r = requests.get(
-        OKX_KLINES,
-        params={"instId": _okx_symbol(symbol), "bar": "1H", "limit": 500},
-        headers=_HEADERS, timeout=10,
-    )
-    r.raise_for_status()
-    return list(reversed(r.json()["data"]))   # OKX newest-first → reverse
+    # Returns at most 300 candles whatever the limit says, so walk back in pages:
+    # "after" means older than this timestamp.
+    rows, after = [], end
+    while not rows or int(rows[-1][0]) > start:
+        r = requests.get(
+            OKX_KLINES,
+            params={"instId": _okx_symbol(symbol), "bar": "1H", "limit": 300,
+                    "after": after},
+            headers=_HEADERS, timeout=10,
+        )
+        r.raise_for_status()
+        page = r.json()["data"]
+        if not page:
+            break
+        rows += page
+        after = page[-1][0]
+    return list(reversed(rows))   # OKX newest-first → reverse
 
 
 def evaluate_signal(signal: dict, candles: list, signal_ms: int) -> tuple:
@@ -182,6 +194,11 @@ def evaluate_signal(signal: dict, candles: list, signal_ms: int) -> tuple:
     sl        = float(signal["stop_loss"])
     tp        = float(signal["take_profit"])
 
+    # Older signals have no expires_at: use the flat SIGNAL_EXPIRY_DAYS.
+    expires_at = signal.get("expires_at")
+    expires_ms = (iso_to_ms(expires_at) if expires_at
+                  else signal_ms + SIGNAL_EXPIRY_DAYS * 24 * HOUR_MS)
+
     diag = {
         "entry_confirmed":  False,
         "entry_candle":     None,
@@ -206,6 +223,10 @@ def evaluate_signal(signal: dict, candles: list, signal_ms: int) -> tuple:
         if open_ms < signal_ms:
             diag["candles_skipped"] += 1
             continue
+
+        # The trade is over: a late run must not use prices from after its limit.
+        if open_ms >= expires_ms:
+            break
 
         diag["candles_checked"]  += 1
         diag["last_candle_time"]  = ms_to_utc(open_ms)
@@ -265,20 +286,7 @@ def evaluate_signal(signal: dict, candles: list, signal_ms: int) -> tuple:
             diag["dist_to_sl_pct"] = round((lc  - sl) / lc * 100, 2)  # positive = SL above price
             diag["dist_to_tp_pct"] = round((lc  - tp) / lc * 100, 2)  # positive = TP below price
 
-    # ── Expiry check ──────────────────────────────────────────────────────────
-    # Prefer the signal's own expires_at (set at creation time, 2–7 days).
-    # Fall back to the flat SIGNAL_EXPIRY_DAYS for older signals without it.
-    is_expired = False
-    expires_at_str = signal.get("expires_at")
-    if expires_at_str:
-        if now_ms() >= iso_to_ms(expires_at_str):
-            is_expired = True
-    else:
-        age_days = (now_ms() - signal_ms) / 86_400_000
-        if age_days >= SIGNAL_EXPIRY_DAYS:
-            is_expired = True
-
-    if is_expired:
+    if now_ms() >= expires_ms:
         # If the order was filled, position closes at the last close price upon expiry.
         # If the order was never filled (unfilled limit order), close_price is None (no position).
         close_price = diag.get("last_close") if diag["entry_confirmed"] else None
@@ -315,8 +323,9 @@ def log_signal_header(signal: dict, signal_ms: int, candles: list) -> None:
         print(f"  Candles: {len(candles)} fetched  [{first_t}  -->  {last_t}]")
 
 
-def log_result(result, close_price, diag: dict, direction: str) -> None:
+def log_result(signal: dict, result, close_price, diag: dict) -> None:
     """Print evaluation outcome with full diagnostic detail."""
+    direction = signal["direction"]
     print()
 
     skipped = diag["candles_skipped"]
@@ -424,6 +433,9 @@ def _notify_signal_result(supabase, signal: dict, result: str, close_price: floa
     if result == "win":
         title = f"{pair} {direction} — Take Profit Hit"
         body  = f"TP reached at ${close_price:,.4f}{pnl_str}"
+    elif result == "loss" and close_price != float(signal["stop_loss"]):
+        title = f"{pair} {direction} — Closed Early"
+        body  = f"No momentum after 24 hours. Closed at ${close_price:,.4f}{pnl_str}"
     elif result == "loss":
         title = f"{pair} {direction} — Stop Loss Hit"
         body  = f"SL triggered at ${close_price:,.4f}{pnl_str}"
@@ -486,7 +498,6 @@ def handler(event=None, context=None):
 
     for signal in signals:
         pair      = signal["pair"]
-        direction = signal["direction"]
         sid       = signal["id"]
 
         try:
@@ -497,7 +508,7 @@ def handler(event=None, context=None):
 
             result, close_price, diag = evaluate_signal(signal, candles, signal_ms)
 
-            log_result(result, close_price, diag, direction)
+            log_result(signal, result, close_price, diag)
 
             # Always update latest_price — shows current price even for pending signals.
             # Also persist entry_confirmed so the app can show whether the limit
