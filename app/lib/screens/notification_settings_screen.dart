@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import '../services/push_notification_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/ui.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -13,241 +14,131 @@ class NotificationSettingsScreen extends StatefulWidget {
 
 class _NotificationSettingsScreenState
     extends State<NotificationSettingsScreen> {
-  bool _enabled     = true;
-  bool _loading     = true;
-  String? _token;
-  AuthorizationStatus _permission = AuthorizationStatus.notDetermined;
+  bool _busy = true;
+  bool _enabled = true;
+  bool _granted = false;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // The user may come back from the phone settings with permission granted.
+    _lifecycle = AppLifecycleListener(onResume: _load);
     _load();
   }
 
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
-    var permission = AuthorizationStatus.notDetermined;
+    var granted = false;
     var enabled = true;
-    String? token;
     try {
       if (PushNotificationService.isSupportedPlatform) {
         final settings = await FirebaseMessaging.instance.getNotificationSettings();
-        permission = settings.authorizationStatus;
+        granted =
+            settings.authorizationStatus == AuthorizationStatus.authorized ||
+                settings.authorizationStatus == AuthorizationStatus.provisional;
       }
       enabled = await PushNotificationService.isEnabled();
-      token = await PushNotificationService.getToken();
     } catch (_) {
-      // Push notifications are unavailable on desktop or uninitialized test envs.
+      // Push is unavailable on desktop and without Firebase.
     }
-    if (mounted) {
-      setState(() {
-        _permission = permission;
-        _enabled    = enabled;
-        _token      = token;
-        _loading    = false;
-      });
-    }
+    if (!mounted) return;
+    final justAllowed = !_busy && granted && !_granted;
+    setState(() {
+      _granted = granted;
+      _enabled = enabled;
+      _busy = false;
+    });
+    // The server does not know this phone yet: at launch it was not allowed.
+    if (justAllowed && enabled) await _toggle(true);
   }
 
   Future<void> _toggle(bool value) async {
-    setState(() => _loading = true);
-    await PushNotificationService.setEnabled(value);
-    setState(() { _enabled = value; _loading = false; });
+    setState(() {
+      _busy = true;
+      _enabled = value;
+    });
+    final saved = await PushNotificationService.setEnabled(value);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (!saved) _enabled = !value;
+    });
+    if (!saved) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(
+          content: Text('Could not change this. Check your internet and try again.'),
+          behavior: SnackBarBehavior.floating,
+        ));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final granted = _permission == AuthorizationStatus.authorized ||
-        _permission == AuthorizationStatus.provisional;
-
     return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(
-        backgroundColor: c.bg,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: c.t1, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Notifications',
-            style: TextStyle(color: c.t1, fontWeight: FontWeight.w700, fontSize: 17)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          // Permission status banner
-          if (!granted) _PermissionBanner(),
-
-          const SizedBox(height: 8),
-
-          // Main toggle card
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Push Notifications',
-                              style: TextStyle(
-                                  color: c.t1,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 3),
-                          Text('Alerts when new signals are posted',
-                              style: TextStyle(color: c.t2, fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    _loading
-                        ? SizedBox(
-                            width: 20, height: 20,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: c.accent))
-                        : Switch.adaptive(
-                            value: _enabled && granted,
-                            onChanged: granted ? _toggle : null,
-                            activeTrackColor: c.accent,
-                          ),
-                  ],
+      appBar: AppBar(title: const Text('Notifications')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          children: [
+            if (!_busy && !_granted) ...[
+              AppCard(
+                bar: c.gold,
+                color: c.goldBg,
+                child: Text(
+                  'Notifications are blocked for Zenviq. Allow them in your phone '
+                  'settings to get alerts.',
+                  style: TextStyle(color: c.t1, fontSize: 14, height: 1.45),
                 ),
-              ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                title: const Text('Push Notifications'),
+                subtitle: const Text('For everything listed below'),
+                value: _enabled && _granted,
+                onChanged: _busy || !_granted ? null : _toggle,
+              ),
             ),
-          ),
-
-          const SizedBox(height: 14),
-
-          // What you'll receive
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('You will receive alerts for',
-                    style: TextStyle(
-                        color: c.t1, fontSize: 14, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                ...const [
-                  (Icons.candlestick_chart_rounded, 'New trading signals', 'LONG / SHORT with entry, SL, TP'),
-                  (Icons.check_circle_outline, 'Signal closed: WIN',  'Take profit hit'),
-                  (Icons.cancel_outlined,      'Signal closed: LOSS', 'Stop loss hit'),
-                  (Icons.schedule_rounded,     'Signal expiring soon', 'Less than 12 hours remaining'),
-                ].map((item) {
-                  final (icon, title, sub) = item;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        Icon(icon, color: c.accent, size: 18),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(title,
-                                  style: TextStyle(
-                                      color: c.t1,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600)),
-                              Text(sub,
-                                  style: TextStyle(color: c.t3, fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ],
-            ),
-          ),
-
-          // Token debug info (only shown in debug mode)
-          if (_token != null) ...[
-            const SizedBox(height: 14),
-            _Card(
+            const SizedBox(height: 24),
+            const SectionTitle('What you get'),
+            const SizedBox(height: 8),
+            const AppCard(
+              padding: EdgeInsets.zero,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Device Token',
-                      style: TextStyle(
-                          color: c.t1, fontSize: 14, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${_token!.substring(0, 20)}…${_token!.substring(_token!.length - 10)}',
-                    style: TextStyle(
-                        color: c.t3, fontSize: 11, fontFamily: 'monospace'),
+                  ListTile(
+                    leading: Icon(Icons.candlestick_chart_outlined),
+                    title: Text('New signals'),
+                    subtitle: Text('When an engine finds a trade'),
                   ),
-                  const SizedBox(height: 4),
-                  Text('Stored in Supabase · Used to deliver push alerts',
-                      style: TextStyle(color: c.t3, fontSize: 11)),
+                  Divider(),
+                  ListTile(
+                    leading: Icon(Icons.flag_outlined),
+                    title: Text('Closed signals'),
+                    subtitle: Text('Target hit, stop hit or time limit reached'),
+                  ),
+                  Divider(),
+                  ListTile(
+                    leading: Icon(Icons.trending_down_rounded),
+                    title: Text('New listing shorts'),
+                    subtitle: Text('When one opens and when it closes'),
+                  ),
                 ],
               ),
             ),
           ],
-
-          const SizedBox(height: 30),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-class _PermissionBanner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: c.gold.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.gold.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.notifications_off_outlined, color: c.gold, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Permission required',
-                    style: TextStyle(
-                        color: c.gold, fontSize: 13, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text('Enable notifications in your phone Settings to receive alerts.',
-                    style: TextStyle(color: c.t2, fontSize: 12)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  final Widget child;
-  const _Card({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: c.border),
-      ),
-      child: child,
     );
   }
 }

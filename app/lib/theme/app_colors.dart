@@ -82,8 +82,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Distinct Algo 4 color meeting 4.5:1 contrast in both themes.
   Color get algo4 => isDark ? const Color(0xFFC084FC) : const Color(0xFF7E22CE);
 
-  /// Soft purple tint backing Algo 4 icon/badges.
-  Color get algo4Bg => isDark ? const Color(0xFF1E1033) : const Color(0xFFF3E8FF);
+  /// Colour for a number as it is shown: green for '+1.2%', red for '-1.2%',
+  /// neutral for '0.0%', for plain numbers and for the '-' of a missing one.
+  Color forResult(String shown) => shown.length < 2
+      ? t1
+      : switch (shown[0]) { '+' => long, '-' => short, _ => t1 };
 
   @override
   AppColors copyWith({

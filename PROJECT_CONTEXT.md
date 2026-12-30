@@ -108,8 +108,17 @@ File: `backend/check_signals/handler.py`
   order (SL checked before TP in the same candle — conservative assumption)
 - Updates `latest_price` on the signal row every run, even while still pending —
   this powers the "live P&L" display in the Flutter app and dashboard
-- 1-year TTL cleanup: deletes signals older than 365 days (also mirrored by a
-  Supabase `pg_cron` job as a belt-and-suspenders backup)
+- A trade that reaches its time limit is stored as `expired`. If it was filled,
+  `close_price` holds the price it was closed at, and the app and
+  `monthly_summary` count it as won or lost by its profit
+- 90-day TTL cleanup (also mirrored by a Supabase `pg_cron` job as a
+  belt-and-suspenders backup). **Statistics must outlive the trades** (decided
+  2026-12-30): the daily `monthly_summary` job stores the totals of every month,
+  split per algo in `by_algo`, and never writes a month with fewer trades than it
+  already has. The app counts a month from its trades while they are all there and
+  from the stored row after that (`trackRecord` in
+  `lib/models/monthly_summary.dart`). A new statistic in the app needs its number
+  in that row too
 - Exits immediately (~2s) if there are zero pending signals — saves Action minutes
 
 ---
@@ -135,11 +144,16 @@ under budget even at these frequencies.
 - **No login/auth required** — `main.dart` routes straight to `MainShell()`.
   Auth screens (`login_screen.dart`, `register_screen.dart`) still exist in the
   codebase for future use but aren't in the active navigation flow.
-- 3 screens: Home, Signals list, Profile — bottom nav
-- Profile shows "Free Plan" / "Free Access · MVP" — there is no paid tier yet,
-  don't add subscription UI unless explicitly asked
-- Theme: `ThemeMode.system` — respects OS light/dark automatically via
-  `AppColors` (light/dark variants) + `context.colors` extension pattern
+- 5 tabs: Home, Signals, Shorts (new listings), Analytics, Profile (signal
+  statistics and settings). There is no paid tier, don't add subscription UI
+  unless explicitly asked
+- Shared building blocks (cards, titles, filters, result card) are in
+  `lib/widgets/ui.dart`, number and date formats in `lib/utils/format.dart`, and
+  what the app says about each engine in `lib/models/signal.dart`. Use these
+  instead of styling a screen on its own
+- Theme: dark by default, switched in Profile (`ThemeController`). Colours come
+  from `AppColors` through `context.colors`; the Inter font is bundled in
+  `assets/fonts/`
 - Supabase client reads signals directly (anon key + RLS policies — see below)
 - `SupabaseService._guard()` wraps all calls, maps exceptions to typed
   `AppError` subclasses (`NetworkError`, `AuthError`, `ServerError`, `DataError`)

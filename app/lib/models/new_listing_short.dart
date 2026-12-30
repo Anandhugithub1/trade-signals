@@ -91,95 +91,37 @@ class NewListingShort {
     }
   }
 
-  // ---- Display helpers ----
   bool get isPending => result == ShortResult.pending;
   bool get isWin => result == ShortResult.win;
   bool get isLoss => result == ShortResult.loss;
 
   String get assetLabel => symbol.replaceAll('USDT', '');
 
-  String get actionLabel => 'Short $assetLabel @ ${entry.toStringAsFixed(6)}';
-
-  String get ageLabel => daysSinceListing == null
-      ? '—'
-      : 'Listed ${daysSinceListing!.round()}d ago';
-
-  bool get hasExpiry => expiresAt != null;
+  /// Price move in our favour, in %: live while open, final once closed.
+  double? get movePercent {
+    if (!isPending) return pnlPct;
+    if (latestPrice == null || entry == 0) return null;
+    return (entry - latestPrice!) / entry * 100;
+  }
 
   String get expiryLabel {
     if (expiresAt == null) return '';
     final left = expiresAt!.difference(DateTime.now());
-    if (left.isNegative) return 'Closed';
+    if (left.isNegative) return 'Time limit reached';
+    if (left.inHours < 1) return 'Exits in <1h';
     if (left.inHours < 24) return 'Exits in ${left.inHours}h';
     return 'Exits in ${left.inDays}d';
   }
 
-  String get createdLabel => _fmtDateTime(timestamp);
-
-  String get closedLabel {
-    if (closedAt != null) return _fmtDateTime(closedAt!);
-    if (expiresAt != null) return _fmtDateTime(expiresAt!);
-    return '—';
-  }
-
-  String get exitReasonLabel {
-    switch (exitReason) {
-      case 'STOP':
-        return 'Stop-loss hit';
-      case 'LOCK':
-        return 'Profit locked early';
-      case 'TIME':
-        return 'Closed at time limit';
-      default:
-        return isPending ? 'Open' : result.name.toUpperCase();
-    }
-  }
-
-  static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  static String _fmtDateTime(DateTime d) {
-    final h24 = d.hour;
-    final ampm = h24 >= 12 ? 'PM' : 'AM';
-    final h = h24 % 12 == 0 ? 12 : h24 % 12;
-    final m = d.minute.toString().padLeft(2, '0');
-    return '${d.day} ${_months[d.month - 1]}, $h:$m $ampm';
-  }
-}
-
-// Stats over a list of short signals (win rate + % P&L).
-class ShortStats {
-  final int total;
-  final int wins;
-  final int losses;
-  final int pending;
-  final double avgPnlPct;
-
-  const ShortStats({
-    required this.total,
-    required this.wins,
-    required this.losses,
-    required this.pending,
-    required this.avgPnlPct,
-  });
-
-  factory ShortStats.from(List<NewListingShort> signals) {
-    final closed = signals.where((s) => !s.isPending).toList();
-    final w = closed.where((s) => s.isWin).length;
-    final l = closed.where((s) => s.isLoss).length;
-    final pnls = closed.map((s) => s.pnlPct ?? 0).toList();
-    final avg = pnls.isEmpty ? 0.0 : pnls.reduce((a, b) => a + b) / pnls.length;
-    return ShortStats(
-      total: signals.length,
-      wins: w,
-      losses: l,
-      pending: signals.where((s) => s.isPending).length,
-      avgPnlPct: avg,
-    );
-  }
-
-  double get winRate => (wins + losses) == 0 ? 0 : wins / (wins + losses);
-  int get closed => wins + losses;
+  String get exitReasonLabel => switch (exitReason) {
+        'STOP' => 'Stop-loss hit',
+        'LOCK' => 'Profit locked early',
+        'TIME' => 'Closed at time limit',
+        _ => switch (result) {
+            ShortResult.pending => 'Active',
+            ShortResult.win => 'Won',
+            ShortResult.loss => 'Lost',
+            ShortResult.expired => 'Expired',
+          },
+      };
 }

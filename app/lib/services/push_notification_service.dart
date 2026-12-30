@@ -22,9 +22,19 @@ class PushNotificationService {
   static bool get isSupportedPlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
+  /// `type` of a notification the user just tapped. MainShell opens the matching
+  /// tab and sets this back to null.
+  static final tapped = ValueNotifier<String?>(null);
+
   /// Call once from main() after Firebase.initializeApp().
   static Future<void> init() async {
     if (!isSupportedPlatform) return;
+    // Before the permission request below, which waits for the user.
+    void onTap(RemoteMessage m) => tapped.value = m.data['type'] as String?;
+    FirebaseMessaging.onMessageOpenedApp.listen(onTap);
+    final launchedBy = await _fcm.getInitialMessage();
+    if (launchedBy != null) onTap(launchedBy);
+
     // Request OS-level permission
     final settings = await _fcm.requestPermission(
       alert: true,
@@ -43,9 +53,6 @@ class PushNotificationService {
 
     // Refresh token if FCM rotates it
     _fcm.onTokenRefresh.listen((newToken) => _saveToken(newToken));
-
-    // Handle notification tap when app is in background/terminated
-    FirebaseMessaging.onMessageOpenedApp.listen(_onNotificationTap);
   }
 
   /// Returns the current FCM token, or null if unavailable.
@@ -64,19 +71,17 @@ class PushNotificationService {
     return prefs.getBool(_prefKey) ?? true;
   }
 
-  /// Toggle notifications on/off — updates both local prefs and Supabase.
-  static Future<void> setEnabled(bool enabled) async {
+  /// Saves the choice on the phone and on the server. Returns false, and keeps
+  /// the old choice, when the server could not be told: it would keep sending.
+  static Future<bool> setEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
+    final before = await isEnabled();
     await prefs.setBool(_prefKey, enabled);
 
     final token = await getToken();
-    if (token == null) return;
-    try {
-      await _db
-          .from('notification_tokens')
-          .update({'is_enabled': enabled})
-          .eq('device_token', token);
-    } catch (_) {}
+    if (token != null && await _saveToken(token)) return true;
+    await prefs.setBool(_prefKey, before);
+    return false;
   }
 
   static Future<void> _registerToken() async {
@@ -84,7 +89,7 @@ class PushNotificationService {
     if (token != null) await _saveToken(token);
   }
 
-  static Future<void> _saveToken(String token) async {
+  static Future<bool> _saveToken(String token) async {
     final platform = kIsWeb ? 'web' : (Platform.isIOS ? 'ios' : 'android');
     // Reported on every registration/refresh (i.e. every cold start — see
     // init()'s doc comment) so a device's row always reflects whatever
@@ -116,8 +121,9 @@ class PushNotificationService {
           'build_number': ?buildNumber,
         },
         onConflict: 'device_token',
-      );
+      ).timeout(const Duration(seconds: 15));
       debugPrint('[PushNotification] ✓ token saved ($platform, build=$buildNumber)  token=${token.substring(0, 20)}...');
+      return true;
     } on PostgrestException catch (e) {
       // Common causes:
       // 42P01 = table doesn't exist (run the Supabase setup SQL)
@@ -128,10 +134,6 @@ class PushNotificationService {
     } catch (e) {
       debugPrint('[PushNotification] ✗ token save failed: $e');
     }
-  }
-
-  static void _onNotificationTap(RemoteMessage message) {
-    debugPrint('[PushNotification] tapped: ${message.data}');
-    // TODO: navigate to signals screen based on message.data['type']
+    return false;
   }
 }

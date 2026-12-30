@@ -9,6 +9,21 @@ import '../models/crypto_option_signal.dart';
 import '../models/new_listing_short.dart';
 import '../utils/app_error.dart';
 
+/// The trades that are still in the database, and the record that also covers the
+/// deleted ones.
+typedef Results<T> = ({List<T> trades, List<RecordEntry> record});
+
+typedef HomeData = ({
+  List<TradeSignal> signals,
+  MarketSentiment? sentiment,
+  List<RecordEntry> record,
+});
+
+typedef AnalyticsData = ({
+  List<RecordEntry> record,
+  Results<NewListingShort> shorts,
+});
+
 class SupabaseService {
   static SupabaseClient get _db => Supabase.instance.client;
 
@@ -92,7 +107,7 @@ class SupabaseService {
 
   /// "Short new listing" signals from the last 1 year, newest first.
   /// Replaces fetchStockSignals() — US stock signals were deprecated.
-  static Future<List<NewListingShort>> fetchNewListingShorts() =>
+  static Future<List<NewListingShort>> _fetchNewListingShorts() =>
       _guard(() async {
         final cutoff = DateTime.now()
             .subtract(const Duration(days: 365))
@@ -119,29 +134,45 @@ class SupabaseService {
         return MarketSentiment.fromJson(data);
       });
 
-  /// Both in parallel — throws the first error if either fails.
-  
-  /// Fetch monthly summary records (permanent historical stats)
-  static Future<List<MonthlySummaryRow>> fetchMonthlySummary({String market = 'crypto', int limitMonths = 12}) =>
+  /// The months the backend added up. They stay when the trades are deleted.
+  static Future<List<RecordEntry>> _fetchStored(String market) =>
       _guard(() async {
-        final data = await _db
-            .from('monthly_summary')
-            .select()
-            .eq('market', market)
-            .order('month', ascending: false)
-            .limit(limitMonths);
-        return data
-            .map<MonthlySummaryRow>((e) => MonthlySummaryRow.fromJson(e))
-            .toList();
+        final rows =
+            await _db.from('monthly_summary').select().eq('market', market);
+        return [for (final row in rows) ...storedEntries(row)];
       });
 
-  static Future<({List<TradeSignal> signals, MarketSentiment? sentiment, List<MonthlySummaryRow> summaries})>
-      fetchAll() async {
-    final (sigs, sent, sums) = await (
-      fetchSignals(),
-      fetchLatestSentiment(),
-      fetchMonthlySummary(market: 'crypto', limitMonths: 12),
-    ).wait;
-    return (signals: sigs, sentiment: sent, summaries: sums);
+  // These loaders use Future.wait, not `(a, b).wait`, which wraps the typed error in
+  // a ParallelWaitError and turned "no connection" into "something went wrong".
+
+  static Future<Results<T>> _withRecord<T>(Future<List<T>> trades, String market,
+      RecordEntry Function(T trade) toEntry) async {
+    final stored = _fetchStored(market);
+    await Future.wait([trades, stored]);
+    return (
+      trades: await trades,
+      record: trackRecord(await stored, (await trades).map(toEntry).toList()),
+    );
+  }
+
+  static Future<Results<TradeSignal>> fetchResults() =>
+      _withRecord(fetchSignals(), 'crypto', signalEntry);
+
+  static Future<Results<NewListingShort>> fetchShortResults() =>
+      _withRecord(_fetchNewListingShorts(), 'new_shorts', shortEntry);
+
+  static Future<HomeData> fetchHome() async {
+    final results = fetchResults();
+    final sentiment = fetchLatestSentiment();
+    await Future.wait([results, sentiment]);
+    final (:trades, :record) = await results;
+    return (signals: trades, sentiment: await sentiment, record: record);
+  }
+
+  static Future<AnalyticsData> fetchAnalytics() async {
+    final results = fetchResults();
+    final shorts = fetchShortResults();
+    await Future.wait([results, shorts]);
+    return (record: (await results).record, shorts: await shorts);
   }
 }

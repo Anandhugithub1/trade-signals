@@ -261,9 +261,7 @@ class _CryptoOptionsScreenState extends State<CryptoOptionsScreen> {
           6,
           (_) => const Padding(
             padding: EdgeInsets.only(bottom: 10),
-            child: ShimmerBox(
-                height: 130,
-                borderRadius: BorderRadius.all(Radius.circular(12))),
+            child: ShimmerBox(height: 130),
           ),
         ),
       );

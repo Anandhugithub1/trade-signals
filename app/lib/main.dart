@@ -34,6 +34,10 @@ void main() async {
     anonKey: SupabaseConfig.anonKey, // ignore: deprecated_member_use
   );
   await ThemeController.load();
+  runApp(const ZenviqApp());
+
+  // After runApp: this waits for the permission dialog and the network, and
+  // kept the launch screen up until both were done.
   if (firebaseReady) {
     try {
       await PushNotificationService.init();
@@ -41,8 +45,6 @@ void main() async {
       debugPrint('[Main] PushNotificationService init skipped: $e');
     }
   }
-
-  runApp(const ZenviqApp());
 }
 
 class ZenviqApp extends StatelessWidget {
@@ -98,6 +100,35 @@ class _MainShellState extends State<MainShell> {
     const ProfileScreen(),
   ];
 
+  // Push `type` sent by the backend -> index in _screens.
+  static const _tabForPush = {
+    'new_signal': 1,
+    'signal_result': 1,
+    'new_listing_short': 2,
+    'short_result': 2,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    PushNotificationService.tapped.addListener(_openTapped);
+    _openTapped(); // the tap that started the app may already be there
+  }
+
+  @override
+  void dispose() {
+    PushNotificationService.tapped.removeListener(_openTapped);
+    super.dispose();
+  }
+
+  void _openTapped() {
+    final tab = _tabForPush[PushNotificationService.tapped.value];
+    if (tab == null) return;
+    PushNotificationService.tapped.value = null;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => _index = tab);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -109,46 +140,42 @@ class _MainShellState extends State<MainShell> {
           color: c.surface,
           border: Border(top: BorderSide(color: c.border, width: 0.5)),
         ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) {
-            HapticFeedback.selectionClick();
-            setState(() => _index = i);
-          },
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          indicatorColor: c.accent.withValues(alpha: 0.15),
-          elevation: 0,
-          height: 66,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: c.t3),
-              selectedIcon: Icon(Icons.home_rounded, color: c.accent),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.candlestick_chart_outlined, color: c.t3),
-              selectedIcon: Icon(Icons.candlestick_chart_rounded, color: c.accent),
-              label: 'Signals',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.trending_down_outlined, color: c.t3),
-              selectedIcon: Icon(Icons.trending_down_rounded, color: c.accent),
-              label: 'Shorts',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.insights_outlined, color: c.t3),
-              selectedIcon: Icon(Icons.insights_rounded, color: c.accent),
-              label: 'Analytics',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded, color: c.t3),
-              selectedIcon: Icon(Icons.person_rounded, color: c.accent),
-              label: 'Profile',
-            ),
-          ],
+        // Any larger and 'Analytics' breaks over two lines on a narrow phone.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.1,
+          child: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) {
+              HapticFeedback.selectionClick();
+              setState(() => _index = i);
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.candlestick_chart_outlined),
+                selectedIcon: Icon(Icons.candlestick_chart_rounded),
+                label: 'Signals',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.trending_down_rounded),
+                label: 'Shorts',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.bar_chart_outlined),
+                selectedIcon: Icon(Icons.bar_chart_rounded),
+                label: 'Analytics',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
     );

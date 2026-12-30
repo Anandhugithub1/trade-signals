@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zenviq/models/monthly_summary.dart';
 import 'package:zenviq/models/new_listing_short.dart';
 
 Map<String, dynamic> _row({
@@ -64,7 +65,7 @@ void main() {
     });
   });
 
-  group('ShortStats', () {
+  group('short statistics', () {
     test('win rate excludes pending, avg pnl only over closed trades', () {
       final signals = [
         NewListingShort.fromJson(_row(result: 'win', pnlPct: 50.0)),
@@ -72,7 +73,7 @@ void main() {
         NewListingShort.fromJson(_row(result: 'loss', pnlPct: -27.0)),
         NewListingShort.fromJson(_row(result: 'pending')),
       ];
-      final st = ShortStats.from(signals);
+      final st = totalOf(signals.map(shortEntry));
       expect(st.total, 4);
       expect(st.wins, 1);
       expect(st.losses, 2);
@@ -80,15 +81,21 @@ void main() {
       expect(st.closed, 3);
       expect(st.winRate, closeTo(1 / 3, 1e-9));
       // avg over the 3 CLOSED trades: (50 - 30 - 27) / 3
-      expect(st.avgPnlPct, closeTo(-7 / 3, 1e-9));
+      expect(st.averagePct, closeTo(-7 / 3, 1e-9));
     });
 
     test('no closed trades gives 0 win rate and 0 avg, not NaN', () {
-      final st = ShortStats.from(
-          [NewListingShort.fromJson(_row(result: 'pending'))]);
+      final st = totalOf(
+          [shortEntry(NewListingShort.fromJson(_row(result: 'pending')))]);
       expect(st.winRate, 0);
-      expect(st.avgPnlPct, 0);
+      expect(st.averagePct, 0);
       expect(st.winRate.isNaN, isFalse);
+    });
+
+    test('a short counts in the month it closed, as in the backend job', () {
+      final s = NewListingShort.fromJson(_row(
+          result: 'win', pnlPct: 50.0, closedAt: '2026-10-01T00:00:00+00:00'));
+      expect(shortEntry(s).month, '2026-10-01'); // opened in September
     });
   });
 }

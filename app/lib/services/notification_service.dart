@@ -59,15 +59,4 @@ class NotificationService {
       ),
     );
   }
-
-  Future<void> notifyActiveSignals() async {
-    if (!_ready) return;
-    final signals = activeSignals.take(3).toList();
-    for (var i = 0; i < signals.length; i++) {
-      await showSignalNotification(signals[i]);
-      if (i < signals.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 500));
-      }
-    }
-  }
 }
